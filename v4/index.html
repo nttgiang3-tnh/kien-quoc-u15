@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1e2a4a;--mut:#5b6b8c;--acc:#4f46e5;--acc2:#06b6d4;--ok:#16a34a;--bad:#dc2626;--card:#fff;--bg:#eef3ff}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:linear-gradient(180deg,#dbeafe,#eef3ff 30%,#fdf4ff);color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:3px solid var(--acc);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .t{font-family:Nunito,sans-serif;font-weight:900;font-size:1.25rem}
+header .sub{color:var(--mut);font-weight:600;font-size:.9rem}
+.hud{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2ff;border:2px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0%;transition:width .4s}
+.card{background:var(--card);border-radius:20px;box-shadow:0 10px 28px rgba(30,42,74,.12);padding:22px;margin-bottom:18px}
+h2.sec{font-family:Nunito,sans-serif;font-size:1.45rem;margin-bottom:6px}
+.inst{color:var(--mut);font-weight:600;margin-bottom:14px;line-height:1.5}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:14px;padding:12px 22px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 #3730a3}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3730a3}
+.btn.alt{background:#fff;color:var(--acc);border:2px solid var(--acc);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:.95rem;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:11px 13px;font-family:inherit;font-size:1.05rem;font-weight:600}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+/* flashcards */
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.fc{perspective:900px;height:295px;cursor:pointer}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fc-f{background:#fff;border:2px solid #e2e8f0}
+.fc-f img{width:100%;height:172px;object-fit:cover}
+.fc-f .hint{padding:9px 11px;font-weight:700;font-size:.92rem;line-height:1.35;flex:1}
+.fc-f .tap{padding:0 11px 9px;color:var(--acc);font-weight:800;font-size:.82rem}
+.fc-b{background:linear-gradient(160deg,#eef2ff,#fdf4ff);border:2px solid var(--acc);transform:rotateY(180deg);padding:12px;overflow-y:auto}
+.fc-b .w{font-family:Nunito,sans-serif;font-size:1.35rem;font-weight:900}
+.fc-b .ipa{color:var(--acc);font-weight:800}
+.fc-b .type{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:800;margin:4px 0}
+.fc-b .vn{background:#fde68a;border-radius:9px;padding:4px 9px;font-weight:800;display:inline-block;margin:4px 0}
+.fc-b p{font-size:.9rem;font-weight:600;line-height:1.4;margin-top:4px}
+.fc-b .ex{font-style:italic;color:#334155}
+.spk{background:#fff;border:2px solid var(--acc);color:var(--acc);border-radius:99px;width:34px;height:34px;font-size:1rem;cursor:pointer;vertical-align:middle}
+/* questions */
+.q{border:2px solid #e2e8f0;border-radius:16px;padding:15px 16px;margin-bottom:13px;background:#fff}
+.q .qq{font-weight:800;font-size:1.06rem;line-height:1.45;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid #cbd5e1;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer;background:#f8fafc;text-align:left;font-family:inherit;font-size:1rem}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:#eef2ff}
+.opt.right{border-color:var(--ok);background:#dcfce7}
+.opt.wrong{border-color:var(--bad);background:#fee2e2}
+.exp{display:none;margin-top:10px;background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:11px;padding:9px 12px;font-weight:600;line-height:1.45}
+.exp.show{display:block}
+.passage{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:16px 18px;line-height:1.75;font-size:1.05rem;margin-bottom:14px}
+.passage b{color:var(--acc)}
+.gapin{display:inline-block;width:130px;margin:0 3px;padding:5px 8px;border:2px solid #94a3b8;border-radius:9px;font-size:1rem}
+.gapin.ok{border-color:var(--ok);background:#dcfce7}
+.gapin.no{border-color:var(--bad);background:#fee2e2}
+.transcript{display:none;background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.transcript.show{display:block}
+audio{width:100%;margin:8px 0 14px}
+.mic{background:#dc2626;box-shadow:0 5px 0 #991b1b}
+.mic.rec{background:#7f1d1d;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.heard{background:#f1f5f9;border-radius:11px;padding:10px 13px;font-weight:700;margin-top:9px;min-height:20px}
+.pill{display:inline-block;background:#e0e7ff;border-radius:99px;padding:4px 12px;font-weight:800;margin:3px 4px 3px 0;font-size:.93rem}
+.modelbox{display:none;background:#fdf4ff;border:2px solid #e9d5ff;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.modelbox.show{display:block}
+.hidden{display:none!important}
+.scorebig{font-family:Nunito,sans-serif;font-size:3rem;font-weight:900;text-align:center;color:var(--acc)}
+table.rep{width:100%;border-collapse:collapse;margin:12px 0}
+table.rep td,table.rep th{border:1.5px solid #e2e8f0;padding:9px 12px;font-weight:700;text-align:left}
+table.rep th{background:#eef2ff}
+.codebox{background:#1e2a4a;color:#a5f3fc;border-radius:12px;padding:13px 15px;font-family:monospace;word-break:break-all;font-weight:700}
+footer{text-align:center;color:var(--mut);font-weight:700;padding:22px 12px 34px;line-height:1.6}
+.verdict{font-weight:800;margin-top:8px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="t" id="gameTitle">🎮 Review Game</div>
+    <div class="sub" id="gameSub">Global Success 6 · Units 1–5 · B1+</div>
+  </div>
+  <div class="hud">
+    <span class="chip">👤 <span id="hudName">—</span></span>
+    <span class="chip">⭐ Score: <span id="hudScore">0</span>/100</span>
+    <span class="chip">📍 <span id="hudStep">Start</span></span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="bar"><div id="barIn"></div></div>
+  <div id="mainArea"></div>
+</div>
+<footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+<script>
+const DATA = {"flashcards": [{"definition": "Pictures, paintings and drawings that people make to express ideas or feelings.", "example": "We draw and paint in our art lesson.", "hint": "In this school subject, you draw and paint pictures.", "ipa": "/ɑːt/", "meaning": "môn Mĩ thuật; nghệ thuật", "type": "noun", "word": "art"}, {"definition": "A room at school where students sing and play instruments.", "example": "The music room is next to the library.", "hint": "In this room, students sing songs and play the piano.", "ipa": "/ˈmjuːzɪk ruːm/", "meaning": "phòng âm nhạc", "type": "noun", "word": "music room"}, {"definition": "A room at school with many PCs for students to use.", "example": "Our computer room has twenty new PCs.", "hint": "In this room, you learn IT and use PCs to do your homework.", "ipa": "/kəmˈpjuːtə ruːm/", "meaning": "phòng máy tính", "type": "noun", "word": "computer room"}, {"definition": "A room or building where people do exercise and play indoor sports.", "example": "We play badminton in the gym on rainy days.", "hint": "You go to this place in your school to play sports and exercise.", "ipa": "/dʒɪm/", "meaning": "phòng tập thể dục", "type": "noun", "word": "gym"}, {"definition": "A long, soft seat for two or more people.", "example": "My family watches TV on the sofa every evening.", "hint": "You sit on this soft, long seat in the living room.", "ipa": "/ˈsəʊfə/", "meaning": "ghế sô pha", "type": "noun", "word": "sofa"}, {"definition": "A soft, comfortable chair for one person, with parts to rest your arms on.", "example": "Grandpa reads the newspaper in his armchair.", "hint": "This is a comfortable chair for one person in the living room.", "ipa": "/ˈɑːmtʃeə(r)/", "meaning": "ghế bành", "type": "noun", "word": "armchair"}, {"definition": "A machine in the kitchen that keeps food and drinks cold.", "example": "There is some milk and cheese in the fridge.", "hint": "You open this to get cold milk and keep food fresh.", "ipa": "/frɪdʒ/", "meaning": "tủ lạnh", "type": "noun", "word": "fridge"}, {"definition": "A piece of kitchen equipment that you cook food on.", "example": "Mum is cooking soup on the stove.", "hint": "You cook noodles and soup on this in the kitchen.", "ipa": "/stəʊv/", "meaning": "bếp nấu", "type": "noun", "word": "stove"}, {"definition": "Caring about other people and always ready to help them.", "example": "She is kind to everyone in her class.", "hint": "This person always helps others and speaks gently to everyone.", "ipa": "/kaɪnd/", "meaning": "tốt bụng", "type": "adjective", "word": "kind"}, {"definition": "Behaving in a pleasant, kind way towards people you meet.", "example": "The people in my neighbourhood are very friendly.", "hint": "This person smiles a lot and is easy to talk to.", "ipa": "/ˈfrendli/", "meaning": "thân thiện", "type": "adjective", "word": "friendly"}, {"definition": "Always ready and happy to give help to other people.", "example": "My brother is helpful; he always helps me with my homework.", "hint": "This person likes giving you a hand when you have a problem.", "ipa": "/ˈhelpfl/", "meaning": "hay giúp đỡ", "type": "adjective", "word": "helpful"}, {"definition": "Working with a lot of effort and care; not lazy.", "example": "Lan is hard-working; she studies every evening.", "hint": "This person studies a lot and never gives up.", "ipa": "/ˌhɑːd ˈwɜːkɪŋ/", "meaning": "chăm chỉ", "type": "adjective", "word": "hard-working"}, {"definition": "A place outside where people buy and sell food and other things.", "example": "We buy fresh vegetables at the market.", "hint": "At this busy place, people buy and sell food outside.", "ipa": "/ˈmɑːkɪt/", "meaning": "chợ", "type": "noun", "word": "market"}, {"definition": "A quiet, old building where people go to pray.", "example": "Many people visit the old temple at Tet.", "hint": "People go to this quiet, old building to pray.", "ipa": "/ˈtempl/", "meaning": "đền, chùa", "type": "noun", "word": "temple"}, {"definition": "Without turning; going in one direct line.", "example": "Go straight for about 200 metres, then turn left.", "hint": "You keep walking in this way, without turning left or right.", "ipa": "/streɪt/", "meaning": "thẳng", "type": "adjective", "word": "straight"}, {"definition": "The way that someone or something is moving or pointing.", "example": "The train is going in the direction of the mountains.", "hint": "North, south, east and west are the four main points of this.", "ipa": "/daɪˈrekʃn/", "meaning": "hướng, phương hướng", "type": "noun", "word": "direction"}, {"definition": "An area of sand next to the sea where people swim and play.", "example": "Children build sandcastles on the beach.", "hint": "You can swim and play on the sand next to the sea here.", "ipa": "/biːtʃ/", "meaning": "bãi biển", "type": "noun", "word": "beach"}, {"definition": "An area of the sea that curves into the land.", "example": "Ha Long Bay is famous for its beautiful islands.", "hint": "The sea curves into the land here, forming a quiet natural harbour.", "ipa": "/beɪ/", "meaning": "vịnh", "type": "noun", "word": "bay"}, {"definition": "A very high, steep rock face by the sea or in the mountains.", "example": "The old lighthouse stands on a high cliff.", "hint": "Be careful! This is a very high, steep rock face near the sea.", "ipa": "/klɪf/", "meaning": "vách đá", "type": "noun", "word": "cliff"}, {"definition": "Soft white pieces of frozen water that fall from the sky in winter.", "example": "The children are playing happily in the snow.", "hint": "This white, cold thing falls from the sky in winter.", "ipa": "/snəʊ/", "meaning": "tuyết", "type": "noun", "word": "snow"}], "listening": {"dialogue": {"lines": [{"sp": 0, "text": "Excuse me, is this the Snow Train to Pine Valley?"}, {"sp": 1, "text": "Yes, it is. We leave Snow City station at eight o'clock tonight."}, {"sp": 0, "text": "Thank you. Where can I find my seat, please?"}, {"sp": 1, "text": "Your seat is in carriage four. Go straight along this platform, then turn left at the café."}, {"sp": 0, "text": "Carriage four — straight, then left. And where should I put my big bag?"}, {"sp": 1, "text": "There's a luggage shelf at the end of the carriage. Small bags go under your seat."}, {"sp": 0, "text": "What time do we arrive in Pine Valley?"}, {"sp": 1, "text": "We arrive at half past six tomorrow morning, if the snow isn't too heavy."}, {"sp": 0, "text": "Is there a dining car? I'd like a hot drink tonight."}, {"sp": 1, "text": "Yes, the dining car is carriage two, behind the driver's cabin. It opens at nine o'clock."}, {"sp": 0, "text": "One more question — does the train stop at Frost Lake?"}, {"sp": 1, "text": "Yes, we stop there for ten minutes at midnight. You can see the frozen lake in the moonlight — it's beautiful."}], "questions": [{"answer": 1, "explain": "Anna hỏi chuyến tàu đi Pine Valley và nhân viên xác nhận đúng tuyến.", "options": ["Snow City", "Pine Valley", "Frost Lake", "Pine Lake"], "q": "Where is Anna travelling to?"}, {"answer": 0, "explain": "Tàu rời ga Snow City lúc 8 giờ tối nay.", "options": ["At eight o'clock tonight", "At nine o'clock tonight", "At half past six tomorrow", "At midnight"], "q": "What time does the train leave?"}, {"answer": 2, "explain": "Nhân viên nói: 'Your seat is in carriage four.'", "options": ["In carriage two", "In carriage three", "In carriage four", "In carriage five"], "q": "Where is Anna's seat?"}, {"answer": 1, "explain": "Hướng dẫn: đi thẳng dọc sân ga, rồi rẽ trái ở quán cà phê.", "options": ["Turn right at the café", "Go straight, then turn left at the café", "Go past the café and go upstairs", "Turn left, then go straight"], "q": "How does Anna get to her carriage from the platform?"}, {"answer": 2, "explain": "Túi lớn để ở kệ hành lí cuối toa; túi nhỏ mới để dưới ghế.", "options": ["Under her seat", "In the dining car", "On the luggage shelf", "Next to the driver"], "q": "Where should Anna put her big bag?"}, {"answer": 0, "explain": "Tàu đến nơi lúc 6 giờ 30 sáng hôm sau.", "options": ["At half past six in the morning", "At half past six in the evening", "At eight o'clock in the morning", "At midnight"], "q": "What time does the train arrive in Pine Valley?"}, {"answer": 1, "explain": "Toa ăn là toa số hai, phía sau buồng lái.", "options": ["In carriage four", "In carriage two", "At the end of the train", "Next to the café"], "q": "Where is the dining car?"}, {"answer": 3, "explain": "Toa ăn mở cửa lúc 9 giờ tối.", "options": ["At eight o'clock", "At ten o'clock", "At midnight", "At nine o'clock"], "q": "When does the dining car open?"}, {"answer": 2, "explain": "Tàu dừng ở Frost Lake 10 phút lúc nửa đêm.", "options": ["Five minutes", "Fifteen minutes", "Ten minutes", "Twenty minutes"], "q": "How long does the train stop at Frost Lake?"}, {"answer": 0, "explain": "Nhân viên nói có thể ngắm hồ đóng băng dưới ánh trăng.", "options": ["A frozen lake in the moonlight", "Snowy mountains", "A winter market", "Fireworks"], "q": "What can passengers see at Frost Lake at midnight?"}], "title": "On the Snow Train"}, "gapfill": {"answers": ["snow", "temple", "fifty", "scarf", "wooden", "snowman", "photos", "chocolate", "friendly", "December"], "fullText": "Last winter, I visited a winter market in a small mountain town with my family. We took the train early in the morning, and when we arrived, the whole town was white with snow. The market was in the main square, near an old temple. There were more than fifty stalls selling hot food, warm clothes and handmade gifts. I bought a red scarf for my mother and a small wooden train for my little brother. In the middle of the square, children were building a huge snowman with a carrot nose. My father took a lot of photos of the snow-covered roofs. We drank hot chocolate and listened to street musicians. It was very cold, but everyone was friendly and smiling. I think the winter market is the most wonderful place to visit in December.", "speaker": "Narrator", "text": "Last winter, I visited a winter market in a small mountain town with my family. We took the train early in the morning, and when we arrived, the whole town was white with ___1___. The market was in the main square, near an old ___2___. There were more than ___3___ stalls selling hot food, warm clothes and handmade gifts. I bought a red ___4___ for my mother and a small ___5___ train for my little brother. In the middle of the square, children were building a huge ___6___ with a carrot nose. My father took a lot of ___7___ of the snow-covered roofs. We drank hot ___8___ and listened to street musicians. It was very cold, but everyone was ___9___ and smiling. I think the winter market is the most wonderful place to visit in ___10___.", "voice": "M", "script": "Last winter, I visited a winter market in a small mountain town with my family. We took the train early in the morning, and when we arrived, the whole town was white with ___1___. The market was in the main square, near an old ___2___. There were more than ___3___ stalls selling hot food, warm clothes and handmade gifts. I bought a red ___4___ for my mother and a small ___5___ train for my little brother. In the middle of the square, children were building a huge ___6___ with a carrot nose. My father took a lot of ___7___ of the snow-covered roofs. We drank hot ___8___ and listened to street musicians. It was very cold, but everyone was ___9___ and smiling. I think the winter market is the most wonderful place to visit in ___10___.", "title": "A winter market in the mountains"}}, "meta": {"n": 17, "prefix": "KQ17", "theme": "A night train through snowy mountains", "title": "Snow Train Express"}, "reading": [{"questions": [{"answer": 1, "explain": "Mai đi tàu đến làng trên núi để thăm bà và nghỉ đông ở đó.", "options": ["To visit her friends", "To visit her grandmother", "To go to school", "To see the snow"], "q": "Why did Mai take the night train?"}, {"answer": 0, "explain": "Câu đầu bài đọc nói Mai mười hai tuổi.", "options": ["Twelve", "Eleven", "Thirteen", "Ten"], "q": "How old is Mai?"}, {"answer": 2, "explain": "Mẹ dặn: 'Text me when you arrive.'", "options": ["Sit near the door", "Buy a new ticket", "Text her when she arrived", "Read a book"], "q": "What did Mai's mother tell her to do?"}, {"answer": 1, "explain": "Mai để túi nhỏ dưới ghế; áo ấm mới để trên kệ phía trên.", "options": ["On the shelf above", "Under her seat", "In the dining car", "Next to the conductor"], "q": "Where did Mai put her small bag?"}, {"answer": 3, "explain": "Nhân viên soát vé nói tàu đến lúc 6 giờ sáng hôm sau.", "options": ["At nine in the evening", "At midnight", "At five in the morning", "At six in the morning"], "q": "What time would the train arrive?"}, {"answer": 0, "explain": "Lúc đầu Mai hơi lo lắng: 'Mai felt a little nervous.'", "options": ["A little nervous", "Very angry", "Bored", "Hungry"], "q": "How did Mai feel at first?"}, {"answer": 2, "explain": "Mai uống một cốc sữa nóng rồi ngủ thiếp đi.", "options": ["Hot chocolate", "Tea", "Hot milk", "Coffee"], "q": "What did Mai drink on the train?"}, {"answer": 1, "explain": "Bà của Mai đợi ở ga làng với nụ cười và chiếc khăn ấm.", "options": ["Her parents", "Her grandmother", "The conductor", "Her best friend"], "q": "Who was waiting for Mai at the village station?"}, {"answer": 0, "explain": "Cánh đồng trắng tuyết và dòng sông đóng băng — trời có tuyết.", "options": ["Snowy", "Rainy", "Sunny and hot", "Very windy"], "q": "What was the weather like during the journey?"}, {"answer": 3, "explain": "Bà khen: 'You were very brave.'", "options": ["kind", "funny", "helpful", "brave"], "q": "Mai's grandmother said Mai was very ___."}], "text": "Last December, twelve-year-old Mai took a night train alone for the first time. She was travelling from the city to her grandmother's village in the mountains, where she would spend the winter holiday. Her parents walked her to the station and helped her find carriage five. 'Text me when you arrive,' her mother said, 'and stay in your seat if you feel worried.' The train left at nine o'clock in the evening. Mai put her small bag under her seat and her warm coat on the shelf above. Outside the window, the fields were white with snow, and the moon shone on the frozen river. At first, Mai felt a little nervous, but the conductor was kind and friendly. He checked her ticket, showed her where the dining car was, and told her the train would arrive at six o'clock the next morning. Mai read her book, drank a cup of hot milk, and soon fell asleep to the gentle sound of the wheels. When she woke up, the sun was rising over the snowy mountains. At the village station, her grandmother was waiting with a big smile and a warm scarf. 'You were very brave,' she said. Mai smiled proudly. The long night journey had become her favourite adventure of the year.", "title": "The Night Train to Grandma's House"}, {"questions": [{"answer": 2, "explain": "Bài đọc nói ngọn hải đăng đã hơn một trăm tuổi.", "options": ["Thirty years old", "Fifty years old", "More than one hundred years old", "One hundred and twenty years old"], "q": "How old is the lighthouse?"}, {"answer": 1, "explain": "Ông Tâm đã sống ở hải đăng được ba mươi năm.", "options": ["Ten years", "Thirty years", "Five years", "One hundred years"], "q": "How long has Mr Tam lived at the lighthouse?"}, {"answer": 0, "explain": "Mỗi tối 6 giờ, ông leo lên đỉnh và bật ngọn đèn lớn.", "options": ["He turns on the great lamp", "He goes fishing", "He reads the newspaper", "He climbs down to the town"], "q": "What does Mr Tam do at six o'clock every evening?"}, {"answer": 3, "explain": "Có 120 bậc thang lên tới đỉnh hải đăng.", "options": ["100", "60", "30", "120"], "q": "How many steps are there to the top of the lighthouse?"}, {"answer": 1, "explain": "Từ trên đỉnh, ông nhìn thấy cả vịnh và những thuyền cá trở về.", "options": ["The whole island's schools", "The whole bay and the fishing boats", "The town market", "The snowy mountains"], "q": "What can Mr Tam see from the top?"}, {"answer": 2, "explain": "Mỗi tuần một lần, thuyền mang thức ăn, thư và báo đến cho ông.", "options": ["Every day", "Twice a week", "Once a week", "Once a month"], "q": "How often does a boat bring Mr Tam food and letters?"}, {"answer": 0, "explain": "Ông nói ông ngủ vào ban ngày, khi ngọn đèn 'nghỉ ngơi'.", "options": ["In the daytime", "At midnight", "In the evening", "He never sleeps"], "q": "When does Mr Tam sleep?"}, {"answer": 3, "explain": "Đá ngầm quanh đảo quá nguy hiểm nên hải đăng vẫn cần người canh giữ.", "options": ["Because the lamp is very old", "Because Mr Tam loves living there", "Because visitors need a guide", "Because the rocks around the island are too dangerous"], "q": "Why does this lighthouse still need a keeper today?"}, {"answer": 1, "explain": "Ông có một khu vườn nhỏ phía sau hải đăng.", "options": ["A boat", "A small garden", "A café", "A library"], "q": "What does Mr Tam keep behind the lighthouse?"}, {"answer": 0, "explain": "Câu cuối bài: hải đăng là nhà và cũng là người bạn thân nhất của ông.", "options": ["his home and his best friend", "just a job", "a boring place", "a famous temple"], "q": "For Mr Tam, the lighthouse is ___."}], "text": "On the highest cliff of a small island stands an old lighthouse. It is more than one hundred years old, and its light has guided ships safely past the dangerous rocks for generations. The lighthouse keeper is Mr Tam, a quiet, hard-working man who has lived there for thirty years. Every evening at six o'clock, he climbs the 120 steps to the top and turns on the great lamp. From the top, he can see the whole bay and the fishing boats coming home. Mr Tam's work is lonely but important. In winter, storms shake the lighthouse, and the wind is so strong that he cannot open the door. He keeps a small garden behind the lighthouse and reads books about the sea. Once a week, a boat brings him food, letters and newspapers from the town. Young people in the town call him 'the man who never sleeps', but Mr Tam laughs and says, 'I sleep in the daytime, when my light is resting.' Today, many lighthouses use machines, but this one still needs a keeper, because the rocks around the island are too dangerous. For Mr Tam, the lighthouse is not just a job — it is his home and his best friend.", "title": "The Lighthouse on the High Cliff"}], "speaking": {"freetalk": {"model": "I have always wanted to visit Ha Long Bay in Quang Ninh. It is famous for its green sea, big islands and high cliffs. Visitors can take a boat trip, swim at the beach and eat fresh seafood. The best time to go there is in October, when the weather is cool. I want to go with my family because we all love the sea. I hope I can go there next summer.", "questions": ["Which natural wonder do you want to visit?", "Where is it, and how can you get there?", "What can you see and do there?", "Who do you want to go with, and why?"], "topic": "A natural wonder I want to visit", "usefulPhrases": ["I have always wanted to visit…", "It is famous for…", "The best time to go there is…", "Visitors can…", "I think it is more beautiful than…", "I hope I can go there one day."], "useful": ["I have always wanted to visit…", "It is famous for…", "The best time to go there is…", "Visitors can…", "I think it is more beautiful than…", "I hope I can go there one day."]}, "shadow": ["There is a comfortable sofa and an armchair in our living room.", "Go straight, then turn left at the old temple.", "My best friend is kind, friendly and hard-working.", "We can see the white snow on the high cliff from the train.", "The music room is next to the computer room and the gym."]}, "vocabGrammar": [{"answer": 1, "explain": "Chủ ngữ 'my school' là số ít nên dùng 'has'.", "options": ["have", "has", "having", "to have"], "q": "My school ___ a big gym and a modern computer room."}, {"answer": 2, "explain": "Nằm trên bề mặt ghế sô pha dùng giới từ 'on'.", "options": ["between", "behind", "on", "under"], "q": "The cat is sleeping ___ the sofa, next to the armchair."}, {"answer": 0, "explain": "Luôn giúp bạn làm bài tập là 'helpful' (hay giúp đỡ).", "options": ["helpful", "lazy", "shy", "boring"], "q": "Lan is very ___. She always helps her friends with their homework."}, {"answer": 3, "explain": "Cụm cố định 'on your right' = ở phía bên phải của bạn.", "options": ["in", "at", "between", "on"], "q": "Go straight, then turn left at the temple. The market is ___ your right."}, {"answer": 1, "explain": "So sánh nhất với tính từ ngắn: 'the highest'.", "options": ["higher", "the highest", "high", "higher than"], "q": "Mount Everest is ___ mountain in the world."}, {"answer": 0, "explain": "'Mustn't' diễn tả điều cấm: không được nói to trong thư viện.", "options": ["mustn't", "must", "can", "don't have to"], "q": "You ___ talk loudly in the library. It's a school rule."}, {"answer": 2, "explain": "'Books' là danh từ đếm được số nhiều nên dùng 'many'.", "options": ["a", "an", "many", "much"], "q": "There are ___ books on the shelf in the music room."}, {"answer": 3, "explain": "Hiện tại đơn, chủ ngữ số ít 'my brother' nên động từ thêm -s: 'listens'.", "options": ["listen", "listening", "is listen", "listens"], "q": "My brother ___ to music in his room every evening."}, {"answer": 0, "explain": "So sánh hơn với tính từ dài: 'more beautiful than'.", "options": ["more beautiful", "beautifuler", "most beautiful", "beautiful"], "q": "The beach in my hometown is ___ than this one."}, {"answer": 1, "explain": "'A fridge' là số ít nên câu hỏi dùng 'Is there...?'", "options": ["Are", "Is", "Do", "Does"], "q": "___ there a fridge in your kitchen?"}, {"answer": 3, "explain": "Hiện tại tiếp diễn diễn tả kế hoạch đã sắp xếp trong tương lai gần.", "options": ["have", "has", "having", "are having"], "q": "Tomorrow we ___ a picnic by the bay with our class. We've already planned it."}, {"answer": 2, "explain": "Ở giữa hai địa điểm dùng 'between A and B'.", "options": ["next", "opposite to", "between", "behind of"], "q": "The bank is ___ the post office and the temple."}, {"answer": 0, "explain": "So sánh nhất với tính từ dài cần 'the most + tính từ'.", "options": ["the most hard-working", "more hard-working", "hard-workingest", "most hard-working than"], "q": "She is ___ student in our class; she always gets top marks."}, {"answer": 1, "explain": "Sữa cần giữ lạnh nên để vào 'fridge' (tủ lạnh).", "options": ["stove", "fridge", "cupboard", "sink"], "q": "Please put the milk in the ___. It's getting warm."}, {"answer": 2, "explain": "Chủ ngữ số nhiều 'my friends and I' dùng động từ nguyên thể 'play'.", "options": ["plays", "playing", "play", "is playing"], "q": "My friends and I ___ football in the gym after school on Fridays."}, {"answer": 3, "explain": "Sau 'one of the...' cần danh từ số nhiều: 'wonders'.", "options": ["wonder", "wonderful", "wonderfully", "wonders"], "q": "Ha Long Bay is one of the most famous natural ___ of Viet Nam."}, {"answer": 1, "explain": "Cụm 'tell me the way to...' dùng để hỏi đường.", "options": ["road", "way", "street", "direction"], "q": "Excuse me, can you tell me the ___ to the nearest market?"}, {"answer": 0, "explain": "Có 'look!' và 'now' nên dùng hiện tại tiếp diễn 'are having'.", "options": ["are having", "has", "have yesterday", "having"], "q": "Look! The students ___ their art lesson in the art room now."}, {"answer": 2, "explain": "Sau 'must' luôn dùng động từ nguyên thể: 'wash'.", "options": ["washing", "washed", "wash", "to wash"], "q": "You must ___ your hands before eating."}, {"answer": 3, "explain": "So sánh hơn của 'high' là 'higher' (có 'than' phía sau).", "options": ["high", "highest", "more high", "higher"], "q": "The cliff near the bay is ___ than the one we saw yesterday."}, {"answer": 0, "explain": "Hỏi về sự sở hữu dùng 'whose'.", "options": ["Whose", "Who", "What", "Where"], "q": "___ room is this? — It's the teachers' room."}, {"answer": 1, "explain": "Câu phủ định với danh từ không đếm được dùng 'any'.", "options": ["some", "any", "many", "a"], "q": "There isn't ___ snow on the road today."}, {"answer": 3, "explain": "Ngại ngùng trước người lạ là 'shy' (nhút nhát).", "options": ["funny", "confident", "active", "shy"], "q": "My sister is kind and friendly, but she is sometimes ___ in front of new people."}, {"answer": 2, "explain": "Cụm 'next to' = ở ngay bên cạnh.", "options": ["between", "in front", "next", "under"], "q": "The library is ___ to the computer room, on the second floor."}, {"answer": 1, "explain": "Đã mua vé = kế hoạch chắc chắn, dùng hiện tại tiếp diễn 'are visiting'.", "options": ["visit yesterday", "are visiting", "visits", "visiting"], "q": "We ___ the old temple this Sunday. We've already bought the tickets."}, {"answer": 0, "explain": "So sánh nhất: 'the most interesting book I've ever read'.", "options": ["the most interesting", "more interesting", "interestinger", "most interesting than"], "q": "This is ___ book I've ever read about natural wonders."}, {"answer": 3, "explain": "'Run down the stairs' = chạy xuống cầu thang.", "options": ["between", "opposite", "next to", "down"], "q": "Don't run ___ the stairs; you might fall."}, {"answer": 2, "explain": "'Sugar' không đếm được nên hỏi bằng 'how much'.", "options": ["many", "long", "much", "far"], "q": "How ___ sugar do you want in your tea?"}, {"answer": 1, "explain": "'Opposite' = đối diện; phòng tập đối diện phòng âm nhạc.", "options": ["between", "opposite", "among", "inside of"], "q": "The gym is on the first floor, ___ the music room."}, {"answer": 0, "explain": "Mùa đông ở Sa Pa có tuyết nên trẻ em chơi với 'snow'.", "options": ["snow", "sand", "rain", "wind"], "q": "In winter, children in Sa Pa love playing with ___."}], "writing": [{"answer": "The living room has a sofa.", "explain": "Cấu trúc 'There is + vật + nơi chốn' đổi thành 'Nơi chốn + has + vật'.", "prompt": "There is a sofa in the living room. (Rewrite the sentence with 'has')"}, {"answer": "There is a big gym in my school.", "explain": "Đổi ngược lại: 'has' → 'There is + vật + in + nơi chốn'.", "prompt": "My school has a big gym. (Rewrite the sentence with 'There is')"}, {"answer": "The market is in front of the temple.", "explain": "'Behind' (phía sau) đổi chiều thành 'in front of' (phía trước) khi đổi chủ ngữ.", "prompt": "The temple is behind the market. (Rewrite the sentence, starting with 'The market')"}, {"answer": "That beach is not as beautiful as this beach.", "explain": "So sánh hơn đổi sang 'not as + tính từ + as' phải đảo hai vật được so sánh.", "prompt": "This beach is more beautiful than that beach. (Rewrite the sentence with 'not as ... as')"}, {"answer": "Fansipan is the highest mountain in Viet Nam.", "explain": "'Không ngọn núi nào cao hơn' tương đương so sánh nhất 'the highest'.", "prompt": "No mountain in Viet Nam is higher than Fansipan. (Rewrite the sentence with 'the highest')"}, {"answer": "Don't run in the classroom.", "explain": "'Must not + V' đổi thành câu mệnh lệnh phủ định 'Don't + V'.", "prompt": "You must not run in the classroom. (Rewrite the sentence, starting with 'Don't')"}, {"answer": "The sofa is cheaper than the armchair.", "explain": "Đổi chủ ngữ thì dùng tính từ trái nghĩa ở dạng so sánh hơn: 'more expensive' → 'cheaper'.", "prompt": "The armchair is more expensive than the sofa. (Rewrite the sentence, starting with 'The sofa')"}, {"answer": "My house is not far from the market.", "explain": "'Near' (gần) viết lại bằng cụm 'not far from' (không xa).", "prompt": "My house is near the market. (Rewrite the sentence with 'not far from')"}, {"answer": "My school has two computer rooms.", "explain": "'There are + số lượng + vật + nơi chốn' đổi thành 'Nơi chốn + has + số lượng + vật'.", "prompt": "There are two computer rooms in my school. (Rewrite the sentence with 'has')"}, {"answer": "How about going to the beach this weekend?", "explain": "'Let's + V' đổi thành 'How about + V-ing...?' để gợi ý.", "prompt": "Let's go to the beach this weekend. (Rewrite the sentence, starting with 'How about')"}]};
+const $ = s => document.querySelector(s);
+const main = $('#mainArea');
+const MAX = {l1:10, l2:10, vg:30, rd:20, wr:10, sp:20};
+let S = freshState();
+function freshState(){ return {name:'', step:0, fcDone:false, sc:{l1:0,l2:0,vg:0,rd:0,wr:0,sp:0}, done:{l1:false,l2:false,vg:false,rd:false,wr:false,sp:false}}; }
+function total(){ return S.sc.l1+S.sc.l2+S.sc.vg+S.sc.rd+S.sc.wr+S.sc.sp; }
+function norm(t){ return (t||'').toLowerCase().replace(/[.,!?;:'"’]/g,'').replace(/\s+/g,' ').trim(); }
+function hud(){ $('#hudName').textContent = S.name||'—'; $('#hudScore').textContent = total(); $('#barIn').style.width = Math.round(S.step/8*100)+'%';
+  $('#hudStep').textContent = ['Start','Flashcards','Listening 1','Listening 2','Vocab & Grammar','Reading','Writing','Speaking','Report'][S.step]||''; }
+function speak(text){ try{ const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=.92; const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('en-GB')); if(vs.length)u.voice=vs[0]; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function go(step){ S.step=step; hud(); window.scrollTo({top:0,behavior:'smooth'});
+  [renderStart,renderFC,renderL1,renderL2,renderVG,renderRD,renderWR,renderSP,renderReport][step](); }
+
+function navBtns(back,next,label){ return `<div class="nav">${back?`<button class="btn alt" onclick="go(${S.step-1})">⬅ Back</button>`:''}<button class="btn" onclick="go(${S.step+1})">${label||'Next ➡'}</button></div>`; }
+
+/* ---------- START ---------- */
+function renderStart(){ main.innerHTML = `<div class="card" style="text-align:center">
+  <div style="font-size:3.2rem">🎈</div>
+  <h2 class="sec">Game ${DATA.meta.n}: ${esc(DATA.meta.title)}</h2>
+  <p class="inst">${esc(DATA.meta.theme)} — a review adventure through Global Success 6, Units 1–5.<br>
+  🃏 20 flashcards · 🎧 Listening 20 · 📚 Vocabulary &amp; Grammar 30 · 📖 Reading 20 · ✍️ Writing 10 · 🎤 Speaking 20 = <b>100 points</b></p>
+  <div style="max-width:420px;margin:0 auto 12px"><input type="text" id="inName" placeholder="Type your name here…" value="${esc(S.name)}"></div>
+  <button class="btn" onclick="startGame()">▶ Start the adventure</button>
+  <hr style="margin:22px 0;border:none;border-top:2px dashed #e2e8f0">
+  <p class="inst">Have a recovery code from last time? Paste it here:</p>
+  <div style="max-width:520px;margin:0 auto 10px"><input type="text" id="inCode" placeholder="e.g. ${DATA.meta.prefix}-XXXX…"></div>
+  <button class="btn alt" onclick="restore()">↩ Restore my progress</button>
+  <p class="verdict" id="startMsg"></p></div>`; }
+function startGame(){ const n=$('#inName').value.trim(); if(!n){ $('#startMsg').textContent='Please type your name first!'; $('#startMsg').className='verdict no'; return; } S.name=n; hud(); go(1); }
+function makeCode(){ const raw=JSON.stringify({n:S.name,fc:S.fcDone?1:0,sc:S.sc,d:S.done}); return DATA.meta.prefix+'-'+btoa(unescape(encodeURIComponent(raw))).replace(/=+$/,''); }
+function restore(){ const v=$('#inCode').value.trim(); const m=$('#startMsg');
+  try{ if(!v.startsWith(DATA.meta.prefix+'-')) throw 0; const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(DATA.meta.prefix.length+1)))));
+    S.name=o.n||''; S.fcDone=!!o.fc; S.sc=Object.assign(S.sc,o.sc||{}); S.done=Object.assign(S.done,o.d||{});
+    m.textContent='✅ Progress restored! Press Start to continue.'; m.className='verdict ok'; hud();
+  }catch(e){ m.textContent='❌ That code does not work for this game. Check and try again.'; m.className='verdict no'; } }
+
+/* ---------- FLASHCARDS ---------- */
+let flipped=new Set();
+function renderFC(){ flipped=new Set();
+  main.innerHTML=`<div class="card"><h2 class="sec">🃏 Part 1 · Flashcards — Guess the word!</h2>
+  <p class="inst">Look at the picture and read the hint. Say the word aloud, then tap the card to check. Flip all 20 cards to unlock the next part. (<span id="fcCount">0</span>/20)</p>
+  <div class="fcgrid">${DATA.flashcards.map((f,i)=>`
+   <div class="fc" id="fc${i}" onclick="flipFC(${i})"><div class="fc-in">
+    <div class="fc-f"><img src="img/fc${String(i+1).padStart(2,'0')}.jpg" alt=""><div class="hint">💡 ${esc(f.hint)}</div><div class="tap">TAP TO FLIP 👆</div></div>
+    <div class="fc-b"><div class="w">${esc(f.word)} <button class="spk" onclick="event.stopPropagation();speak('${esc(f.word)}')">🔊</button></div>
+     <div class="ipa">${esc(f.ipa)}</div> <span class="type">${esc(f.type)}</span><br><span class="vn">${esc(f.meaning)}</span>
+     <p>${esc(f.definition)}</p><p class="ex">“${esc(f.example)}” <button class="spk" onclick="event.stopPropagation();speak(\`${f.example.replace(/`/g,'')}\`)">🔊</button></p></div>
+   </div></div>`).join('')}</div>
+  <div class="nav"><button class="btn" id="fcNext" disabled onclick="go(2)">Next: Listening 🎧</button></div></div>`; }
+function flipFC(i){ const el=$('#fc'+i); el.classList.toggle('flip'); if(el.classList.contains('flip')) flipped.add(i); else flipped.delete(i);
+  $('#fcCount').textContent=flipped.size; if(flipped.size>=20){ S.fcDone=true; $('#fcNext').disabled=false; } hud(); }
+
+/* ---------- MCQ helper ---------- */
+function mcqHTML(q,sec,idx){ return `<div class="q" id="q-${sec}-${idx}"><div class="qq">${idx+1}. ${q.q}</div>
+  <div class="opts">${q.options.map((o,j)=>`<button class="opt" onclick="selOpt('${sec}',${idx},${j})" id="o-${sec}-${idx}-${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>
+  <div style="margin-top:10px"><button class="btn small" id="ck-${sec}-${idx}" onclick="checkMCQ('${sec}',${idx})">✔ Check</button></div>
+  <div class="exp" id="e-${sec}-${idx}"></div></div>`; }
+const selMap={};
+function selOpt(sec,idx,j){ if(document.querySelector(`#ck-${sec}-${idx}`).disabled) return; selMap[sec+idx]=j;
+  for(let k=0;k<4;k++) document.querySelector(`#o-${sec}-${idx}-${k}`).classList.toggle('sel',k===j); }
+function mcqList(sec){ return sec==='l1'?DATA.listening.dialogue.questions : sec==='vg'?DATA.vocabGrammar : null; }
+function checkMCQ(sec,idx){ const list = sec==='rd' ? window._rdList : mcqList(sec); const q=list[idx]; const pick=selMap[sec+idx];
+  const btn=$(`#ck-${sec}-${idx}`); if(pick===undefined){ alert('Choose an answer first!'); return; }
+  btn.disabled=true; const okAns = pick===q.answer;
+  document.querySelector(`#o-${sec}-${idx}-${q.answer}`).classList.add('right');
+  if(!okAns) document.querySelector(`#o-${sec}-${idx}-${pick}`).classList.add('wrong');
+  if(okAns) S.sc[sec==='rd'?'rd':sec]+= (sec==='vg'?1: sec==='rd'?1:1);
+  const e=$(`#e-${sec}-${idx}`); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> The correct answer is <b>'+'ABCD'[q.answer]+'</b>. ')+esc(q.explain||''); e.classList.add('show');
+  if(sec==='l1') maybeUnlockTranscript(); hud(); }
+
+/* ---------- LISTENING 1: dialogue MCQ ---------- */
+function renderL1(){ main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 2 · Listening 1 — ${esc(DATA.listening.dialogue.title)}</h2>
+  <p class="inst">Listen to the conversation (you can play it again), then answer 10 questions. 1 point each. The transcript opens after you finish all 10.</p>
+  <audio controls src="audio/dialogue.mp3"></audio>
+  ${DATA.listening.dialogue.questions.map((q,i)=>mcqHTML(q,'l1',i)).join('')}
+  <div class="transcript" id="trL1"><b>📜 Transcript</b><br>${DATA.listening.dialogue.lines.map(l=>`<b>${l.sp===0?'👩':'👨'}</b> ${esc(l.text)}`).join('<br>')}</div>
+  ${navBtns(true,true,'Next: Listening 2 ➡')}</div>`; }
+function maybeUnlockTranscript(){ const done=DATA.listening.dialogue.questions.every((_,i)=>$(`#ck-l1-${i}`).disabled); if(done){ $('#trL1').classList.add('show'); S.done.l1=true; } }
+
+/* ---------- LISTENING 2: gap-fill ---------- */
+function renderL2(){ const g=DATA.listening.gapfill; let n=0;
+  const body=g.script.replace(/___(\d+)___/g,(m,k)=>`<input class="gapin" id="gap${k}" autocomplete="off">`);
+  main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 3 · Listening 2 — ${esc(g.title)}</h2>
+  <p class="inst">Listen and write the missing word in each gap (1–10). 1 point each. Press “Check all” once — your first try counts!</p>
+  <audio controls src="audio/gapfill.mp3"></audio>
+  <div class="passage">${body}</div>
+  <button class="btn" id="gapBtn" onclick="checkGaps()">✔ Check all</button>
+  <p class="verdict" id="gapMsg"></p>
+  <div class="transcript" id="trL2"><b>📜 Full text</b><br>${esc(g.fullText)}</div>
+  ${navBtns(true,true,'Next: Vocabulary & Grammar ➡')}</div>`; }
+function checkGaps(){ const g=DATA.listening.gapfill; let score=0;
+  g.answers.forEach((a,i)=>{ const inp=$(`#gap${i+1}`); const okAns=norm(inp.value)===norm(a); inp.classList.add(okAns?'ok':'no'); inp.disabled=true;
+    if(okAns) score++; else inp.value=inp.value+' → '+a; });
+  S.sc.l2=score; S.done.l2=true; $('#gapBtn').disabled=true; $('#trL2').classList.add('show');
+  $('#gapMsg').textContent=`You got ${score}/10 gaps right.`; $('#gapMsg').className='verdict '+(score>=7?'ok':'no'); hud(); }
+
+/* ---------- VOCAB & GRAMMAR ---------- */
+function renderVG(){ main.innerHTML=`<div class="card"><h2 class="sec">📚 Part 4 · Vocabulary &amp; Grammar</h2>
+  <p class="inst">30 questions about Units 1–5. Choose the best answer, then press Check for each question. 1 point each.</p>
+  ${DATA.vocabGrammar.map((q,i)=>mcqHTML(q,'vg',i)).join('')}
+  ${navBtns(true,true,'Next: Reading ➡')}</div>`; }
+
+/* ---------- READING ---------- */
+function renderRD(){ window._rdList=[]; let html=`<div class="card"><h2 class="sec">📖 Part 5 · Reading</h2>
+  <p class="inst">Read each passage and answer 10 questions. 1 point each (20 points in total).</p>`;
+  DATA.reading.forEach((p,pi)=>{ html+=`<h3 style="margin:14px 0 8px">📄 Passage ${pi+1}: ${esc(p.title)}</h3><div class="passage">${esc(p.text)}</div>`;
+    p.questions.forEach((q,qi)=>{ const gi=window._rdList.length; window._rdList.push(q); html+=mcqHTML(q,'rd',gi); }); });
+  html+=navBtns(true,true,'Next: Writing ➡')+'</div>'; main.innerHTML=html; }
+
+/* ---------- WRITING ---------- */
+function renderWR(){ main.innerHTML=`<div class="card"><h2 class="sec">✍️ Part 6 · Writing — Rewrite the sentences</h2>
+  <p class="inst">Rewrite each sentence as instructed. 1 point each. Your first Check counts!</p>
+  ${DATA.writing.map((w,i)=>`<div class="q"><div class="qq">${i+1}. ${esc(w.prompt)}</div>
+    <input type="text" id="wr${i}" placeholder="Write your sentence here…" autocomplete="off">
+    <div style="margin-top:10px"><button class="btn small" id="wck${i}" onclick="checkWR(${i})">✔ Check</button></div>
+    <div class="exp" id="we${i}"></div></div>`).join('')}
+  ${navBtns(true,true,'Next: Speaking ➡')}</div>`; }
+function checkWR(i){ const w=DATA.writing[i]; const v=norm($('#wr'+i).value); const okAns=v===norm(w.answer);
+  $('#wck'+i).disabled=true; $('#wr'+i).disabled=true; if(okAns) S.sc.wr++;
+  const e=$('#we'+i); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Answer:</b> '+esc(w.answer)+'<br>')+esc(w.explain||''); e.classList.add('show'); hud(); }
+
+/* ---------- SPEAKING (SR) ---------- */
+let recog=null;
+function simScore(target,heard){ const t=norm(target).split(' ').filter(Boolean), h=norm(heard).split(' ').filter(Boolean);
+  let i=0,j=0,m=0; while(i<t.length&&j<h.length){ if(t[i]===h[j]){m++;i++;j++;} else j++; } return t.length?Math.round(m/t.length*100):0; }
+function startRec(cb){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ cb(null,'unsupported'); return; }
+  recog=new SR(); recog.lang='en-GB'; recog.interimResults=false; recog.maxAlternatives=1;
+  recog.onresult=e=>cb(e.results[0][0].transcript,null); recog.onerror=e=>cb(null,e.error); recog.onend=()=>{};
+  try{ recog.start(); }catch(e){ cb(null,'start'); } }
+function shadowHTML(s,i){ return `<div class="q"><div class="qq">🗣️ Sentence ${i+1}: “${esc(s)}”</div>
+  <button class="btn small alt" onclick="speak(\`${s.replace(/`/g,'')}\`)">🔊 Listen</button>
+  <button class="btn small mic" id="micS${i}" onclick="doShadow(${i})">🎤 Read aloud</button>
+  <label style="font-weight:700;margin-left:8px"><input type="checkbox" id="selfS${i}" onchange="selfShadow(${i})"> I read it aloud (no microphone)</label>
+  <div class="heard" id="heardS${i}">Your voice will appear here…</div>
+  <p class="verdict" id="verdS${i}"></p></div>`; }
+const shadowPts=[0,0,0,0,0];
+function updSP(){ S.sc.sp=shadowPts.reduce((a,b)=>a+b,0)+(window._ftPts||0); hud(); }
+function doShadow(i){ const btn=$(`#micS${i}`); btn.textContent='🎙️ Listening…'; btn.classList.add('rec');
+  startRec((txt,err)=>{ btn.textContent='🎤 Read aloud'; btn.classList.remove('rec');
+    if(txt===null){ $(`#verdS${i}`).textContent = err==='unsupported' ? '⚠️ This browser has no speech recognition — tick the box “I read it aloud” instead.' : '⚠️ I could not hear you. Try again!'; $(`#verdS${i}`).className='verdict no'; return; }
+    const sc=simScore(DATA.speaking.shadow[i],txt); $(`#heardS${i}`).textContent='You said: “'+txt+'” — match: '+sc+'%';
+    shadowPts[i]= sc>=80?2 : sc>=50?1 : 0;
+    $(`#verdS${i}`).textContent = shadowPts[i]===2?'🌟 Excellent! +2 points' : shadowPts[i]===1?'👍 Good try! +1 point — listen and read once more.' : '💪 Listen to the model and try again!';
+    $(`#verdS${i}`).className='verdict '+(shadowPts[i]?'ok':'no'); updSP(); }); }
+function selfShadow(i){ shadowPts[i] = $(`#selfS${i}`).checked?2:0; updSP(); }
+function renderSP(){ const f=DATA.speaking.freetalk;
+  main.innerHTML=`<div class="card"><h2 class="sec">🎤 Part 7 · Speaking</h2>
+  <p class="inst"><b>Task 1 — Shadowing (10 points).</b> Listen, then read each sentence aloud. Score 80% or more = 2 points per sentence.<br>
+  <b>Task 2 — Free talk (10 points).</b> Talk about the topic for about 1 minute. Points: 50+ words = 10 · 30–49 = 7 · 15–29 = 4 · 1–14 = 2.</p>
+  ${DATA.speaking.shadow.map((s,i)=>shadowHTML(s,i)).join('')}
+  <div class="q"><div class="qq">🎙️ Free talk: ${esc(f.topic)}</div>
+   <p style="font-weight:600;line-height:1.6">${f.questions.map(q=>'• '+esc(q)).join('<br>')}</p>
+   <p style="margin:9px 0">${f.useful.map(u=>`<span class="pill">${esc(u)}</span>`).join('')}</p>
+   <button class="btn small alt" onclick="$('#ftModel').classList.toggle('show')">📖 Show / Hide model</button>
+   <div class="modelbox" id="ftModel">${esc(f.model)}</div>
+   <div style="margin-top:12px"><button class="btn mic" id="micFT" onclick="doFreeTalk()">🎤 Start talking</button></div>
+   <div class="heard" id="heardFT">Your talk will appear here as text…</div>
+   <p class="verdict" id="verdFT"></p>
+   <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">⌨️ No microphone? Type your talk instead</summary>
+   <textarea id="ftType" rows="4" placeholder="Type what you want to say…"></textarea>
+   <button class="btn small" style="margin-top:8px" onclick="typeFreeTalk()">✔ Count my words</button></details></div>
+  ${navBtns(true,true,'Finish: My Report Card 🏆')}</div>`; }
+function scoreTalk(txt){ const words=norm(txt).split(' ').filter(Boolean).length;
+  window._ftPts = words>=50?10 : words>=30?7 : words>=15?4 : words>=1?2 : 0;
+  $('#verdFT').textContent=`🗣️ ${words} words → +${window._ftPts} points.`; $('#verdFT').className='verdict ok'; updSP(); }
+function doFreeTalk(){ const btn=$('#micFT'); btn.textContent='🎙️ Listening… (tap when you finish)'; btn.classList.add('rec');
+  if(recog){ try{recog.stop();}catch(e){} }
+  startRec((txt,err)=>{ btn.textContent='🎤 Start talking'; btn.classList.remove('rec');
+    if(txt===null){ $('#verdFT').textContent='⚠️ Speech recognition is not available here — please type your talk below instead.'; $('#verdFT').className='verdict no'; return; }
+    $('#heardFT').textContent='You said: “'+txt+'”'; scoreTalk(txt); }); }
+function typeFreeTalk(){ const v=$('#ftType').value; $('#heardFT').textContent='You wrote: “'+v+'”'; scoreTalk(v); }
+
+/* ---------- REPORT ---------- */
+function renderReport(){ S.done.sp=true; const t=total();
+  const rows=[['🎧 Listening 1 (dialogue)',S.sc.l1,10],['🎧 Listening 2 (gap-fill)',S.sc.l2,10],['📚 Vocabulary & Grammar',S.sc.vg,30],['📖 Reading',S.sc.rd,20],['✍️ Writing',S.sc.wr,10],['🎤 Speaking',S.sc.sp,20]];
+  main.innerHTML=`<div class="card"><h2 class="sec" style="text-align:center">🏆 REPORT CARD</h2>
+  <p class="inst" style="text-align:center">Game ${DATA.meta.n}: ${esc(DATA.meta.title)} · Global Success 6, Units 1–5</p>
+  <p style="text-align:center;font-weight:800;font-size:1.15rem">👤 ${esc(S.name||'Player')}</p>
+  <div class="scorebig">${t}/100</div>
+  <p style="text-align:center;font-weight:800">${t>=90?'🌟 OUTSTANDING! You are a true explorer!':t>=75?'🎉 GREAT JOB! Almost perfect!':t>=60?'👍 GOOD! Review the tricky parts and try again!':t>=40?'💪 KEEP GOING! Replay the flashcards and listen again!':'🌱 GOOD START! Play again — practice makes perfect!'}</p>
+  <table class="rep"><tr><th>Part</th><th>Score</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}/${r[2]}</td></tr>`).join('')}</table>
+  <p class="inst">📸 Take a screenshot of this report card and send it to your teacher.<br>💾 Your recovery code (keep it to continue later on any device):</p>
+  <div class="codebox">${makeCode()}</div>
+  <div class="nav"><button class="btn alt" onclick="if(confirm('Play again from the start?')){S=freshState();flipped=new Set();shadowPts.fill(0);window._ftPts=0;hud();go(0);}">🔁 Play again</button></div></div>`; }
+
+document.title = 'Game ' + DATA.meta.n + ': ' + DATA.meta.title + ' — Kien Quoc Review';
+$('#gameTitle').textContent = '🎮 Game ' + DATA.meta.n + ' · ' + DATA.meta.title;
+$('#gameSub').textContent = DATA.meta.theme + ' · Global Success 6 · Units 1–5 · B1+';
+hud(); renderStart();
+</script>
+</body>
+</html>
