@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1e2a4a;--mut:#5b6b8c;--acc:#4f46e5;--acc2:#06b6d4;--ok:#16a34a;--bad:#dc2626;--card:#fff;--bg:#eef3ff}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:linear-gradient(180deg,#dbeafe,#eef3ff 30%,#fdf4ff);color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:3px solid var(--acc);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .t{font-family:Nunito,sans-serif;font-weight:900;font-size:1.25rem}
+header .sub{color:var(--mut);font-weight:600;font-size:.9rem}
+.hud{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2ff;border:2px solid #c7d2fe;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem}
+.wrap{max-width:1060px;margin:0 auto;padding:16px 14px 60px}
+.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0%;transition:width .4s}
+.card{background:var(--card);border-radius:20px;box-shadow:0 10px 28px rgba(30,42,74,.12);padding:22px;margin-bottom:18px}
+h2.sec{font-family:Nunito,sans-serif;font-size:1.45rem;margin-bottom:6px}
+.inst{color:var(--mut);font-weight:600;margin-bottom:14px;line-height:1.5}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:14px;padding:12px 22px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 #3730a3}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3730a3}
+.btn.alt{background:#fff;color:var(--acc);border:2px solid var(--acc);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:.95rem;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:11px 13px;font-family:inherit;font-size:1.05rem;font-weight:600}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+/* flashcards */
+.fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.fc{perspective:900px;height:295px;cursor:pointer}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fc-f{background:#fff;border:2px solid #e2e8f0}
+.fc-f img{width:100%;height:172px;object-fit:cover}
+.fc-f .hint{padding:9px 11px;font-weight:700;font-size:.92rem;line-height:1.35;flex:1}
+.fc-f .tap{padding:0 11px 9px;color:var(--acc);font-weight:800;font-size:.82rem}
+.fc-b{background:linear-gradient(160deg,#eef2ff,#fdf4ff);border:2px solid var(--acc);transform:rotateY(180deg);padding:12px;overflow-y:auto}
+.fc-b .w{font-family:Nunito,sans-serif;font-size:1.35rem;font-weight:900}
+.fc-b .ipa{color:var(--acc);font-weight:800}
+.fc-b .type{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:800;margin:4px 0}
+.fc-b .vn{background:#fde68a;border-radius:9px;padding:4px 9px;font-weight:800;display:inline-block;margin:4px 0}
+.fc-b p{font-size:.9rem;font-weight:600;line-height:1.4;margin-top:4px}
+.fc-b .ex{font-style:italic;color:#334155}
+.spk{background:#fff;border:2px solid var(--acc);color:var(--acc);border-radius:99px;width:34px;height:34px;font-size:1rem;cursor:pointer;vertical-align:middle}
+/* questions */
+.q{border:2px solid #e2e8f0;border-radius:16px;padding:15px 16px;margin-bottom:13px;background:#fff}
+.q .qq{font-weight:800;font-size:1.06rem;line-height:1.45;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{border:2px solid #cbd5e1;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer;background:#f8fafc;text-align:left;font-family:inherit;font-size:1rem}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:#eef2ff}
+.opt.right{border-color:var(--ok);background:#dcfce7}
+.opt.wrong{border-color:var(--bad);background:#fee2e2}
+.exp{display:none;margin-top:10px;background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:11px;padding:9px 12px;font-weight:600;line-height:1.45}
+.exp.show{display:block}
+.passage{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:16px 18px;line-height:1.75;font-size:1.05rem;margin-bottom:14px}
+.passage b{color:var(--acc)}
+.gapin{display:inline-block;width:130px;margin:0 3px;padding:5px 8px;border:2px solid #94a3b8;border-radius:9px;font-size:1rem}
+.gapin.ok{border-color:var(--ok);background:#dcfce7}
+.gapin.no{border-color:var(--bad);background:#fee2e2}
+.transcript{display:none;background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.transcript.show{display:block}
+audio{width:100%;margin:8px 0 14px}
+.mic{background:#dc2626;box-shadow:0 5px 0 #991b1b}
+.mic.rec{background:#7f1d1d;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.heard{background:#f1f5f9;border-radius:11px;padding:10px 13px;font-weight:700;margin-top:9px;min-height:20px}
+.pill{display:inline-block;background:#e0e7ff;border-radius:99px;padding:4px 12px;font-weight:800;margin:3px 4px 3px 0;font-size:.93rem}
+.modelbox{display:none;background:#fdf4ff;border:2px solid #e9d5ff;border-radius:14px;padding:15px 17px;line-height:1.7;margin-top:12px}
+.modelbox.show{display:block}
+.hidden{display:none!important}
+.scorebig{font-family:Nunito,sans-serif;font-size:3rem;font-weight:900;text-align:center;color:var(--acc)}
+table.rep{width:100%;border-collapse:collapse;margin:12px 0}
+table.rep td,table.rep th{border:1.5px solid #e2e8f0;padding:9px 12px;font-weight:700;text-align:left}
+table.rep th{background:#eef2ff}
+.codebox{background:#1e2a4a;color:#a5f3fc;border-radius:12px;padding:13px 15px;font-family:monospace;word-break:break-all;font-weight:700}
+footer{text-align:center;color:var(--mut);font-weight:700;padding:22px 12px 34px;line-height:1.6}
+.verdict{font-weight:800;margin-top:8px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="t" id="gameTitle">🎮 Review Game</div>
+    <div class="sub" id="gameSub">Global Success 6 · Units 1–5 · B1+</div>
+  </div>
+  <div class="hud">
+    <span class="chip">👤 <span id="hudName">—</span></span>
+    <span class="chip">⭐ Score: <span id="hudScore">0</span>/100</span>
+    <span class="chip">📍 <span id="hudStep">Start</span></span>
+  </div>
+</header>
+<div class="wrap">
+  <div class="bar"><div id="barIn"></div></div>
+  <div id="mainArea"></div>
+</div>
+<footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
+<script>
+const DATA = {"flashcards": [{"definition": "A special boat that can travel under the water.", "example": "We travelled under the sea in a small submarine.", "hint": "This special boat moves under the water, not on top of it.", "ipa": "/ˌsʌbməˈriːn/", "meaning": "tàu ngầm", "type": "noun", "unit": "U5", "word": "submarine"}, {"definition": "A large group of colourful rocks under the sea where many fish live.", "example": "We saw hundreds of fish near the coral reef.", "hint": "Many colourful fish live among these rocks under the sea.", "ipa": "/ˈkɒrəl riːf/", "meaning": "rạn san hô", "type": "noun", "unit": "U5", "word": "coral reef"}, {"definition": "A person who swims deep under the water, often with special equipment.", "example": "The diver swam down to take photos of the reef.", "hint": "This person swims deep under the water to look at fish and rocks.", "ipa": "/ˈdaɪvə(r)/", "meaning": "thợ lặn", "type": "noun", "unit": "U5", "word": "diver"}, {"definition": "A metal container that holds air so a person can breathe under the water.", "example": "The diver checked his oxygen tank before the dive.", "hint": "A metal container on your back gives you air to breathe under the water.", "ipa": "/ˈɒksɪdʒən tæŋk/", "meaning": "bình dưỡng khí", "type": "noun", "unit": "U5", "word": "oxygen tank"}, {"definition": "The part of the ocean that is very far below the surface, where little light reaches.", "example": "Some strange fish live in the deep sea.", "hint": "This is the dark, cold part of the ocean, far below the surface.", "ipa": "/diːp siː/", "meaning": "biển sâu", "type": "noun", "unit": "U5", "word": "deep sea"}, {"definition": "A sea animal with a soft body and eight long arms.", "example": "The octopus changed colour and hid behind a rock.", "hint": "This sea animal has eight long arms and can change colour.", "ipa": "/ˈɒktəpəs/", "meaning": "bạch tuộc", "type": "noun", "unit": "U5", "word": "octopus"}, {"definition": "A large sea fish with sharp teeth that can swim very fast.", "example": "We saw a shark swimming slowly around the boat.", "hint": "This big, fast sea fish has many sharp teeth.", "ipa": "/ʃɑːk/", "meaning": "cá mập", "type": "noun", "unit": "U5", "word": "shark"}, {"definition": "A flat sea animal with five arms, shaped like a star.", "example": "The children found a starfish on the sand.", "hint": "This flat animal has five arms and looks like a star.", "ipa": "/ˈstɑːfɪʃ/", "meaning": "sao biển", "type": "noun", "unit": "U5", "word": "starfish"}, {"definition": "A plant that grows in the sea, with long green or brown leaves.", "example": "The fish hid among the seaweed.", "hint": "This green plant grows in the water and moves with the waves.", "ipa": "/ˈsiːwiːd/", "meaning": "rong biển", "type": "noun", "unit": "U5", "word": "seaweed"}, {"definition": "A small sea animal with a head like a horse and a curled tail.", "example": "The seahorse held on to a piece of seaweed with its tail.", "hint": "This tiny animal has a head like a horse and a tail that curls.", "ipa": "/ˈsiːhɔːs/", "meaning": "cá ngựa", "type": "noun", "unit": "U5", "word": "seahorse"}, {"definition": "A small group of houses in the countryside, smaller than a town.", "example": "My grandparents live in a quiet village near the river.", "hint": "This place is smaller than a town and has only a few houses and shops.", "ipa": "/ˈvɪlɪdʒ/", "meaning": "làng, ngôi làng", "type": "noun", "unit": "U4", "word": "village"}, {"definition": "Land outside towns and cities, with fields, farms and villages.", "example": "We spent the weekend in the countryside.", "hint": "Fields, farms and small villages are in this area, far from the city.", "ipa": "/ˈkʌntrisaɪd/", "meaning": "vùng nông thôn, miền quê", "type": "noun", "unit": "U4", "word": "countryside"}, {"definition": "A shop where you can buy books.", "example": "I bought a book about the sea in the bookshop.", "hint": "You go to this shop to buy storybooks and school books.", "ipa": "/ˈbʊkʃɒp/", "meaning": "hiệu sách, cửa hàng sách", "type": "noun", "unit": "U4", "word": "bookshop"}, {"definition": "A place where trains stop so people can get on and off.", "example": "We met our teacher at the railway station.", "hint": "Trains stop at this place, and people get on and off there.", "ipa": "/ˈreɪlweɪ ˈsteɪʃn/", "meaning": "ga tàu hỏa", "type": "noun", "unit": "U4", "word": "railway station"}, {"definition": "Two pieces of glass in a frame that help you see better.", "example": "My teacher wears glasses when she reads.", "hint": "People wear these on their face to help them see words clearly.", "ipa": "/ˈɡlɑːsɪz/", "meaning": "kính đeo mắt", "type": "noun", "unit": "U3", "word": "glasses"}, {"definition": "Having a greater height than most people or things.", "example": "My brother is tall; he can reach the top shelf.", "hint": "This word describes a person or a tree that is higher than most others.", "ipa": "/tɔːl/", "meaning": "cao", "type": "adjective", "unit": "U3", "word": "tall"}, {"definition": "Making you feel relaxed and good, not tired or in pain.", "example": "The armchair is soft and comfortable.", "hint": "A soft chair or a warm bed feels like this when you sit or lie on it.", "ipa": "/ˈkʌmftəbl/", "meaning": "thoải mái, dễ chịu", "type": "adjective", "unit": "U2", "word": "comfortable"}, {"definition": "Very good, and making you feel happy and surprised.", "example": "We had a wonderful day at the sea.", "hint": "This word describes something so good that it makes you feel happy and surprised.", "ipa": "/ˈwʌndəfl/", "meaning": "tuyệt vời", "type": "adjective", "unit": "U5", "word": "wonderful"}, {"definition": "A thick forest in a hot country, with many trees and wild animals.", "example": "Many colourful birds live in the jungle.", "hint": "This thick forest in a hot country is full of tall trees and wild animals.", "ipa": "/ˈdʒʌŋɡl/", "meaning": "rừng nhiệt đới, rừng rậm", "type": "noun", "unit": "U5", "word": "jungle"}, {"definition": "The land next to the sea.", "example": "We walked along the coast and watched the waves.", "hint": "This is the land where the sea meets the sand and the rocks.", "ipa": "/kəʊst/", "meaning": "bờ biển", "type": "noun", "unit": "U5", "word": "coast"}], "listening": {"dialogue": {"lines": [{"sp": 0, "text": "Tom, have you ever been in a submarine before?"}, {"sp": 1, "text": "No, never! I have always wanted to try one. Is it really happening on Saturday?"}, {"sp": 0, "text": "Yes! My uncle works on the Sea Explorer, and he has booked two seats for us. We will dive down to the coral reef at nine o'clock in the morning."}, {"sp": 1, "text": "Nine o'clock? That is earlier than school! How deep will we go?"}, {"sp": 0, "text": "About thirty metres below the surface. From the windows, we will see colourful fish, starfish and maybe a shark."}, {"sp": 1, "text": "A shark? That sounds a little scary. Is it safe to be so close to a shark?"}, {"sp": 0, "text": "Do not worry. The guide said the sharks near the reef are calm, and we will stay inside the submarine the whole time."}, {"sp": 1, "text": "Good. How long does the trip take?"}, {"sp": 0, "text": "Two hours under the water, and then we will have lunch on the boat. My uncle said the food is fantastic."}, {"sp": 1, "text": "Will we see a diver outside the windows?"}, {"sp": 0, "text": "Yes! A diver will swim next to the submarine and feed the fish. He has done this job for ten years."}, {"sp": 1, "text": "Amazing! What should I bring?"}, {"sp": 0, "text": "Bring your camera and a warm jacket. It gets cold down there, even on a hot day. And do not forget your ticket!"}, {"sp": 1, "text": "I will put my ticket in my bag right now. I cannot wait for Saturday!"}, {"sp": 0, "text": "Me neither. Meet me at the harbour at half past eight. Do not be late — the submarine will not wait for us!"}, {"sp": 1, "text": "I promise. See you on Saturday morning!"}], "questions": [{"answer": 1, "explain": "Mai nói chuyến đi diễn ra vào thứ Bảy: 'Is it really happening on Saturday?' — 'Yes!'", "options": ["On Friday morning", "On Saturday morning", "On Sunday morning", "On Saturday afternoon"], "q": "When will Mai and Tom take the submarine trip?"}, {"answer": 2, "explain": "Mai nói tàu ngầm sẽ lặn xuống 'about thirty metres below the surface' — khoảng 30 mét.", "options": ["About ten metres", "About fifty metres", "About thirty metres", "About twenty metres"], "q": "How deep will the submarine go?"}, {"answer": 0, "explain": "Mai nói: 'We will dive down to the coral reef at nine o'clock in the morning.' Chú ý: 8 giờ 30 là giờ hẹn gặp ở bến cảng, không phải giờ lặn.", "options": ["At nine o'clock", "At half past eight", "At ten o'clock", "At eleven o'clock"], "q": "What time will the submarine dive down to the reef?"}, {"answer": 1, "explain": "Mai trấn an Tom: cá mập gần rạn san hô rất hiền, và cả hai sẽ ở trong tàu ngầm suốt chuyến đi.", "options": ["Because the sharks are small", "Because they will stay inside the submarine", "Because the sharks sleep in the morning", "Because Tom will carry a camera"], "q": "Why does Mai think Tom does not need to be afraid of the sharks?"}, {"answer": 2, "explain": "Mai nói thợ lặn sẽ bơi bên cạnh tàu ngầm và cho cá ăn: 'A diver will swim next to the submarine and feed the fish.'", "options": ["He will cook lunch on the boat", "He will drive the submarine", "He will swim outside and feed the fish", "He will take photos of the visitors"], "q": "What will the diver do during the trip?"}, {"answer": 3, "explain": "Mai dặn: 'Bring your camera and a warm jacket.'", "options": ["A swimsuit and a towel", "A map and some food", "A book and an umbrella", "A camera and a warm jacket"], "q": "What does Mai tell Tom to bring?"}, {"answer": 0, "explain": "Mai giải thích: 'It gets cold down there, even on a hot day.' — dưới nước sâu trời lạnh dù trên mặt đất trời nóng.", "options": ["Because it gets cold deep under the water", "Because it will rain on Saturday", "Because the boat is very windy", "Because the guide asks everyone to wear one"], "q": "Why should Tom bring a warm jacket?"}, {"answer": 1, "explain": "Mai nói thợ lặn đã làm công việc này được mười năm: 'He has done this job for ten years.'", "options": ["For five years", "For ten years", "For two years", "For twenty years"], "q": "How long has the diver done his job?"}, {"answer": 3, "explain": "Tom nói cá mập 'sounds a little scary' (hơi sợ) nhưng lại nói 'I cannot wait for Saturday!' — vừa hơi lo lắng vừa rất háo hức.", "options": ["He has been in a submarine many times", "He does not like the sea at all", "He works on the Sea Explorer", "He is a little nervous but very excited"], "q": "What can we infer about Tom from the dialogue?"}, {"answer": 2, "explain": "Mai nói sau hai giờ dưới nước, họ sẽ ăn trưa trên thuyền: 'then we will have lunch on the boat.'", "options": ["They will go back to school", "They will visit a museum", "They will have lunch on the boat", "They will swim with the sharks"], "q": "What will happen after the submarine trip?"}], "title": "Deep Sea Discovery"}, "gapfill": {"answers": ["port", "comfortable", "colder", "coral reef", "oxygen tank", "octopus", "seen", "shark", "afraid", "happy"], "fullText": "Last summer, I went on a submarine trip with my family. We arrived at the port early in the morning, and the sun was already shining. The submarine was small but comfortable, and there were big windows on both sides. As we went down, the water became darker and colder. Suddenly, we saw a huge coral reef with fish of every colour swimming around it. A diver swam past our window and waved at us. He was carrying a heavy oxygen tank on his back. Through the window, I watched an octopus change colour and hide under a rock. It was the most amazing thing I had ever seen. After one hour, the guide pointed to a large shark moving slowly in the deep water. Everyone was quiet because we were a little afraid. Luckily, it swam away and did not come near us. When we came back to the surface, I felt really happy. I will never forget that day under the sea.", "script": "Last summer, I went on a submarine trip with my family. We arrived at the ___1___ early in the morning, and the sun was already shining. The submarine was small but ___2___, and there were big windows on both sides. As we went down, the water became darker and ___3___. Suddenly, we saw a huge ___4___ with fish of every colour swimming around it. A diver swam past our window and waved at us. He was carrying a heavy ___5___ on his back. Through the window, I watched an ___6___ change colour and hide under a rock. It was the most amazing thing I had ever ___7___. After one hour, the guide pointed to a large ___8___ moving slowly in the deep water. Everyone was quiet because we were a little ___9___. Luckily, it swam away and did not come near us. When we came back to the surface, I felt really ___10___. I will never forget that day under the sea.", "title": "A dive to the coral reef", "voice": "F"}}, "meta": {"n": 18, "prefix": "KQ18", "theme": "A submarine trip to a coral reef", "title": "Deep Sea Discovery"}, "reading": [{"questions": [{"answer": 0, "explain": "Toàn bài giới thiệu phòng khách sạn nằm dưới mặt biển ở Maldives.", "options": ["A hotel room under the sea", "A submarine trip in the Maldives", "How to build a hotel", "A diver's job in a hotel"], "q": "What is the main idea of the passage?"}, {"answer": 1, "explain": "Bài viết: phòng khách sạn nằm 'five metres under the sea' — sâu 5 mét.", "options": ["Two metres under the sea", "Five metres under the sea", "Fifty metres under the sea", "Two thousand metres under the sea"], "q": "How deep is the hotel room?"}, {"answer": 2, "explain": "Phòng rất nhỏ, không có nhiều chỗ nên khách không được mang túi lớn.", "options": ["Because the boat is too small", "Because the diver cannot carry them", "Because there is not much space in the room", "Because bags are not allowed on the island"], "q": "Why must guests not bring large bags?"}, {"answer": 3, "explain": "Buổi tối, một thợ lặn mang bữa tối tới phòng trong một chiếc hộp đặc biệt.", "options": ["A scientist", "The hotel manager", "A fisherman", "A diver"], "q": "Who brings dinner to the guests?"}, {"answer": 0, "explain": "'Comfortable' nghĩa là thoải mái, dễ chịu — gần nghĩa nhất với 'soft and relaxing'.", "options": ["soft and relaxing", "very expensive", "small and dark", "cold and wet"], "q": "The word 'comfortable' in paragraph 1 is closest in meaning to ___ ."}, {"answer": 1, "explain": "Một số khách hơi sợ lúc đầu vì nước biển ở ngay sát bên họ.", "options": ["Because the room is too dark", "Because the water is so close to them", "Because they cannot sleep at night", "Because the sharks are dangerous"], "q": "Why do some guests feel a little afraid at first?"}, {"answer": 3, "explain": "Giá hơn 2.000 đô la một đêm là rất đắt so với phòng khách sạn bình thường.", "options": ["It is cheap for most people", "It is free for scientists", "It costs the same as a normal hotel room", "It is very expensive"], "q": "What can we infer about the price of the room?"}, {"answer": 2, "explain": "Các nhà khoa học ở đó để quan sát động vật biển mà không cần xuống nước.", "options": ["Because scientists are rich", "Because scientists want to sleep under the sea", "Because scientists can watch sea animals without going into the water", "Because scientists build the hotel"], "q": "Why does the hotel let scientists stay in the room?"}, {"answer": 2, "explain": "Bài viết nói khách 'fall asleep to the slow movement of the water' — chuyển động chậm rãi của nước khiến họ thư giãn và dễ ngủ.", "options": ["Because the room is very cold", "Because they are too tired to stay awake", "Because the slow movement of the water makes them feel calm", "Because the diver sings them a song"], "q": "What can we infer about why guests fall asleep easily at night?"}, {"answer": 2, "explain": "Đoạn cuối nhấn mạnh căn phòng giúp con người hiểu biển hơn và muốn bảo vệ biển — tác giả cho rằng nó đặc biệt và có ích.", "options": ["It is a waste of money", "It is dangerous and should be closed", "It is special and can help people learn about the sea", "It is only for rich people"], "q": "What does the writer probably think about the underwater room?"}], "text": "In the Maldives, there is a hotel room that is five metres under the sea. It is made of thick glass, so guests can watch fish swim past their bed all night. The room is small, with one bed, a comfortable sofa and a small bathroom, but it costs more than 2,000 dollars a night.\nGuests reach the room by boat and then climb down some steps. They must not bring large bags because there is not much space. In the evening, a diver brings dinner to the room in a special box. Guests eat fish, rice and fruit while sharks and colourful fish swim outside the glass.\nAt night, the sea becomes dark and quiet. Some guests feel a little afraid at first because the water is so close. But most of them soon fall asleep to the slow movement of the water. In the morning, the sun shines through the water, and the room turns blue and green.\nThe hotel says the room is not just for rich visitors. Scientists also stay there to watch sea animals without going into the water. They hope the room will help people understand the sea better — and want to protect it.", "title": "A Night in an Underwater Hotel"}, {"questions": [{"answer": 0, "explain": "Toàn bài kể về ngôi làng chài nhỏ và mối quan hệ đặc biệt của dân làng với cá voi.", "options": ["A fishing village and its whales", "How to catch fish in Viet Nam", "A spring festival in a big city", "Scientists who study the sea"], "q": "What is the main idea of the passage?"}, {"answer": 3, "explain": "Ngư dân tin rằng cá voi mang lại may mắn và bảo vệ thuyền trong bão.", "options": ["Whales eat all the fish in the sea", "Whales are dangerous for fishermen", "Whales can sing beautiful songs", "Whales bring good luck and protect boats in storms"], "q": "What do the fishermen believe about whales?"}, {"answer": 2, "explain": "Bài viết: 'Every spring, the village holds a whale festival.'", "options": ["Every summer", "Every autumn", "Every spring", "Every winter"], "q": "When does the village hold the whale festival?"}, {"answer": 0, "explain": "Các nhà khoa học nói những câu chuyện có thể đúng vì cá voi là loài vật thông minh và đôi khi giúp đỡ con người.", "options": ["Because whales are clever animals and sometimes help people", "Because old fishermen never tell lies", "Because whales can push boats very fast", "Because the stories are written in old books"], "q": "Why do scientists think the old stories about whales may be true?"}, {"answer": 3, "explain": "Lưới đánh cá và rác nhựa trong biển có thể làm cá voi bị thương.", "options": ["Colourful clothes and songs", "The whale festival", "The warm food of the villagers", "Fishing nets and plastic in the sea"], "q": "What can hurt the whales today?"}, {"answer": 1, "explain": "'Proud' nghĩa là tự hào — cảm thấy vui và hài lòng về điều gì đó.", "options": ["sad and tired", "happy and pleased about something", "angry and afraid", "rich and famous"], "q": "The word 'proud' in the last paragraph is closest in meaning to ___ ."}, {"answer": 2, "explain": "Dân làng tin cá voi bảo vệ họ, nên lễ hội là cách bày tỏ lòng biết ơn và sự tôn trọng đối với cá voi.", "options": ["To sell fish to visitors", "To teach children how to swim", "To thank the whales and show respect for them", "To celebrate the new fishing season only"], "q": "Why does the village hold a whale festival every spring?"}, {"answer": 1, "explain": "Dân làng tổ chức lễ hội cá voi, dọn rác biển và tin rằng chăm sóc cá voi thì cá voi sẽ chăm sóc lại họ — họ tôn trọng thiên nhiên.", "options": ["They are rich and live in a big city", "They respect nature and believe people and animals help each other", "They are afraid of the sea and never go fishing", "They want to catch whales for food"], "q": "What can we infer about the villagers from the passage?"}, {"answer": 1, "explain": "Câu nói hàm ý con người và thiên nhiên phụ thuộc lẫn nhau: bảo vệ cá voi cũng là bảo vệ chính mình.", "options": ["Whales can cook food for the villagers", "People and nature depend on each other", "Whales are stronger than people", "Fishermen should stop fishing"], "q": "What does the old fisherman's sentence 'If we look after the whales, the whales will look after us' imply?"}, {"answer": 2, "explain": "Dân làng hợp tác với các nhà khoa học để giữ biển sạch và bảo vệ cá voi khỏi lưới và rác nhựa.", "options": ["Because scientists pay them a lot of money", "Because they want to build a new festival", "Because they want to protect the whales and keep the sea clean", "Because scientists want to catch the whales"], "q": "Why do the villagers work with scientists now?"}], "text": "In a small fishing village on the coast of Viet Nam, people have a special friend: the whale. For hundreds of years, fishermen in the village have believed that whales bring good luck and protect boats in storms.\nEvery spring, the village holds a whale festival. People wear colourful clothes, sing songs and cook food for everyone. Old fishermen tell stories about whales that pushed broken boats back to the shore. Scientists say these stories may be true because whales are clever animals and sometimes help people in the water.\nBut life is not easy for the whales. Fishing nets and plastic in the sea can hurt them, and the water is becoming warmer every year. The villagers now work with scientists to keep the sea clean. They pick up plastic from the beach and tell visitors not to throw rubbish into the water.\nThe village is small and poor, but the people are proud of their whales. 'The sea gives us fish and food,' says one old fisherman. 'If we look after the whales, the whales will look after us.'", "title": "The Whale That Saved a Village"}], "speaking": {"freetalk": {"model": "I have always wanted to explore the coral reef near Nha Trang. It is famous for its colourful fish, starfish and clear blue water. First, I want to go down in a submarine and look through the big windows. Then I want to see a diver feed the fish and take photos of an octopus. The best part will be watching a shark swim slowly past us. I think this trip will be unforgettable because I love the sea and I want to learn more about life under the water.", "phrases": ["I have always wanted to explore...", "It is famous for...", "First, I want to...", "Then I hope to see...", "The best part will be...", "I think it will be unforgettable because..."], "questions": ["Which underwater place do you want to explore, and where is it?", "What sea animals do you hope to see there?", "How do you want to travel under the water — by submarine, or by diving?", "Why is this underwater world special to you?"], "topic": "An underwater world I want to explore", "useful": ["I have always wanted to explore...", "It is famous for...", "First, I want to...", "Then I hope to see...", "The best part will be...", "I think it will be unforgettable because..."]}, "shadow": ["The submarine went down thirty metres to the beautiful coral reef this morning.", "A diver with an oxygen tank swam past our window and waved at us.", "We have never seen such colourful fish in the deep sea before today.", "The octopus changed colour and hid quietly under a large grey rock.", "If we protect the sea, the coral reef will stay beautiful for many years."]}, "vocabGrammar": [{"answer": 0, "explain": "Hành động đang diễn ra thì bị hành động khác xen vào: 'while' + quá khứ tiếp diễn (was swimming).", "options": ["was swimming", "swam", "swim", "am swimming"], "q": "While I ___ to the coral reef, I saw a huge shark."}, {"answer": 1, "explain": "'When' + quá khứ tiếp diễn chỉ hành động đang diễn ra thì hành động quá khứ đơn (moved) xen vào.", "options": ["fed", "was feeding", "feeds", "is feeding"], "q": "When the diver ___ the fish, the submarine moved closer."}, {"answer": 2, "explain": "Sau 'have' trong thì hiện tại hoàn thành cần quá khứ phân từ của 'be': been.", "options": ["went", "be", "been", "being"], "q": "Have you ever ___ in a submarine?"}, {"answer": 3, "explain": "Chưa từng thấy bao giờ → 'have never seen'. 'Ever' chỉ dùng trong câu hỏi hoặc câu phủ định với 'hardly'.", "options": ["already", "just", "ever", "never"], "q": "I have ___ seen a seahorse in real life. I really want to see one."}, {"answer": 0, "explain": "'Already' dùng trong câu khẳng định, chỉ việc đã hoàn thành xong trước thời điểm nói.", "options": ["already", "yet", "never", "ever"], "q": "Tom has ___ finished his homework, so he can go on the trip."}, {"answer": 1, "explain": "'Just' = vừa mới, dùng với hiện tại hoàn thành khi việc vừa xảy ra xong.", "options": ["never", "just", "ever", "yet"], "q": "Mai has ___ bought her ticket. She bought it this morning."}, {"answer": 2, "explain": "'While' + quá khứ tiếp diễn (were having) cho hành động nền; 'jumped' là hành động xen vào.", "options": ["had", "have", "were having", "are having"], "q": "While we ___ lunch on the boat, a dolphin jumped out of the water."}, {"answer": 3, "explain": "Hướng dẫn viên đang kể thì đèn tắt → quá khứ tiếp diễn: was telling.", "options": ["told", "tells", "is telling", "was telling"], "q": "The guide ___ us about the reef when the lights went out."}, {"answer": 0, "explain": "Cụm 'three times this year' chỉ kinh nghiệm lặp lại tới hiện tại → hiện tại hoàn thành: has been to.", "options": ["been", "was", "is", "will be"], "q": "She has ___ to the deep sea three times this year."}, {"answer": 1, "explain": "So sánh hơn với 'than', tính từ ngắn 'cold' thêm -er: colder.", "options": ["coldest", "colder", "more cold", "cold"], "q": "The deep sea is ___ than the shallow water near the beach."}, {"answer": 2, "explain": "So sánh hơn với 'than', tính từ ngắn 'fast' thêm -er: faster. 'More fast' là sai.", "options": ["fastest", "more fast", "faster", "fast"], "q": "A shark can swim ___ than a seahorse."}, {"answer": 3, "explain": "So sánh nhất với tính từ dài cần 'the most + tính từ': the most beautiful.", "options": ["more beautiful", "beautiful", "most beautiful", "the most beautiful"], "q": "This is ___ coral reef I have ever seen."}, {"answer": 0, "explain": "So sánh hơn với 'than', tính từ dài 'expensive' dùng 'more expensive'.", "options": ["more expensive", "expensiver", "most expensive", "expensive"], "q": "The submarine is ___ than the boat. It can go much deeper."}, {"answer": 1, "explain": "Kế hoạch đã sắp xếp từ trước (đã mua vé) → 'be going to'.", "options": ["will to", "are going to", "are will", "going"], "q": "We ___ take the submarine on Saturday. We bought the tickets last week."}, {"answer": 2, "explain": "Quyết định ngay tại lúc nói, chưa có kế hoạch trước → dùng 'will'.", "options": ["would", "am going", "will", "shall to"], "q": "— I have decided to join the trip. I ___ buy my ticket right now."}, {"answer": 3, "explain": "Câu điều kiện loại 1: If + hiện tại đơn, will + động từ nguyên mẫu.", "options": ["will visit", "visited", "visiting", "visit"], "q": "If you ___ the coral reef, you will see colourful fish."}, {"answer": 0, "explain": "Mệnh đề chính của câu điều kiện loại 1 dùng 'will + động từ': will cancel.", "options": ["will cancel", "cancel", "cancelled", "would cancel"], "q": "If it rains tomorrow, we ___ the trip until next week."}, {"answer": 1, "explain": "Sau 'if' trong câu điều kiện loại 1 dùng hiện tại đơn: don't bring.", "options": ["won't bring", "don't bring", "didn't bring", "not bring"], "q": "You will be cold if you ___ a warm jacket."}, {"answer": 2, "explain": "Chạm vào san hô bị cấm vì dễ làm vỡ → 'mustn't' (không được).", "options": ["must", "don't have to", "mustn't", "should"], "q": "You ___ touch the coral. It is very easy to break."}, {"answer": 3, "explain": "Việc bắt buộc phải làm trước mỗi lần lặn → 'must + động từ nguyên mẫu'.", "options": ["mustn't", "don't have to", "must to", "must"], "q": "Divers ___ check their oxygen tanks before every dive."}, {"answer": 0, "explain": "Mốc thời gian cụ thể trong quá khứ ('at nine o'clock yesterday') chỉ hành động đang diễn ra → quá khứ tiếp diễn: was diving.", "options": ["was diving", "dived", "dives", "is diving"], "q": "At nine o'clock yesterday, Mai ___ under the sea in the submarine."}, {"answer": 1, "explain": "Đã từng tới rạn san hô rồi (nhưng chưa lặn ở đó) → 'have already visited'.", "options": ["never", "already", "ever", "just"], "q": "We have ___ visited the coral reef, but we have never dived there."}, {"answer": 2, "explain": "So sánh nhất trong phạm vi 'in the world' cần 'the + tính từ -est': the biggest.", "options": ["bigger", "more big", "the biggest", "biggest"], "q": "The blue whale is ___ animal in the world."}, {"answer": 3, "explain": "So sánh hơn với 'than', tính từ ngắn 'clever' thêm -er: cleverer.", "options": ["more clever", "cleverest", "clever", "cleverer"], "q": "An octopus is ___ than a starfish. It can move very fast."}, {"answer": 0, "explain": "Lời đề nghị giúp đỡ ngay tại lúc nói → dùng 'will'.", "options": ["will", "am going to", "am", "would"], "q": "A: I have lost my ticket! B: Don't worry, I ___ help you find it."}, {"answer": 1, "explain": "Câu điều kiện loại 1: If + hiện tại đơn (go), mệnh đề chính dùng 'will + động từ': will see.", "options": ["see", "will see", "saw", "would see"], "q": "If we go deeper, we ___ see some strange fish."}, {"answer": 2, "explain": "Quy định bắt buộc phải tuân theo → 'must + động từ nguyên mẫu'.", "options": ["mustn't", "don't have to", "must", "should"], "q": "You ___ wear a life jacket on the boat. It is the rule."}, {"answer": 3, "explain": "Người lặn sâu dưới nước để ngắm cá và đá gọi là 'diver' (thợ lặn).", "options": ["sailor", "fisherman", "captain", "diver"], "q": "A ___ is a person who swims deep under the water to look at fish and rocks."}, {"answer": 0, "explain": "Phần biển sâu, tối và lạnh, nằm xa mặt nước gọi là 'deep sea'.", "options": ["deep sea", "shallow water", "beach", "harbour"], "q": "The ___ is the dark, cold part of the ocean, far below the surface."}, {"answer": 1, "explain": "'Last year' chỉ thời gian đã qua → quá khứ đơn: went.", "options": ["goes", "went", "going", "go"], "q": "Last year, our class ___ on a submarine trip and saw a coral reef."}], "writing": [{"answer": "This is the first time I have seen a shark.", "explain": "'Chưa từng làm gì' đổi sang cấu trúc 'This is the first time + S + have + quá khứ phân từ'.", "prompt": "I have never seen a shark. (Rewrite the sentence with 'This is the first time')"}, {"answer": "The boat is cheaper than the submarine.", "explain": "Đảo hai vật được so sánh và dùng tính từ trái nghĩa ở dạng so sánh hơn: expensive → cheaper.", "prompt": "The submarine is more expensive than the boat. (Rewrite the sentence with 'cheaper', starting with 'The boat')"}, {"answer": "When we dived, we saw a coral reef.", "explain": "Đổi 'while + quá khứ tiếp diễn' thành 'when + quá khứ đơn', và động từ chính cũng về quá khứ đơn.", "prompt": "While we were diving, we saw a coral reef. (Rewrite the sentence in the past simple with 'when')"}, {"answer": "Unless you bring a camera, you won't take photos.", "explain": "'Unless' = 'if not': bỏ 'not' ở mệnh đề if và dùng động từ khẳng định sau 'unless'.", "prompt": "If you don't bring a camera, you won't take photos. (Rewrite the sentence with 'unless')"}, {"answer": "No one on the boat is more experienced than the diver.", "explain": "So sánh nhất đổi sang so sánh hơn phủ định: 'No one ... is more ... than ...'.", "prompt": "The diver is the most experienced person on the boat. (Rewrite the sentence with 'more experienced')"}, {"answer": "Divers must check their oxygen tanks before every dive.", "explain": "'It is necessary for ... to ...' đổi sang 'must + động từ nguyên mẫu' với chủ ngữ là người thực hiện.", "prompt": "It is necessary for divers to check their oxygen tanks before every dive. (Rewrite the sentence with 'must')"}, {"answer": "The shallow water is not as cold as the deep sea.", "explain": "So sánh hơn đổi sang so sánh bằng phủ định: đảo hai vật và dùng 'not as + tính từ gốc + as'.", "prompt": "The deep sea is colder than the shallow water. (Rewrite the sentence with 'not as ... as')"}, {"answer": "The guide said we mustn't touch the coral.", "explain": "Chuyển lời nói trực tiếp sang gián tiếp: 'Don't + V' thành 'mustn't + V' với chủ ngữ 'we'.", "prompt": "The guide said, 'Don't touch the coral.' (Rewrite the sentence with 'mustn't')"}, {"answer": "Unless the weather is bad, we will dive tomorrow.", "explain": "'If the weather is good' tương đương 'Unless the weather is bad': đổi khẳng định thành phủ định trái nghĩa sau 'unless'.", "prompt": "If the weather is good, we will dive tomorrow. (Rewrite the sentence with 'Unless the weather is bad')"}, {"answer": "She bought a ticket for the submarine trip yesterday.", "explain": "Đổi hiện tại hoàn thành ('has just bought') sang quá khứ đơn ('bought') và thêm mốc thời gian 'yesterday'.", "prompt": "She has just bought a ticket for the submarine trip. (Rewrite the sentence in the past simple with 'yesterday')"}]};
+const $ = s => document.querySelector(s);
+const main = $('#mainArea');
+const MAX = {l1:10, l2:10, vg:30, rd:20, wr:10, sp:20};
+let S = freshState();
+function freshState(){ return {name:'', step:0, fcDone:false, sc:{l1:0,l2:0,vg:0,rd:0,wr:0,sp:0}, done:{l1:false,l2:false,vg:false,rd:false,wr:false,sp:false}}; }
+function total(){ return S.sc.l1+S.sc.l2+S.sc.vg+S.sc.rd+S.sc.wr+S.sc.sp; }
+function norm(t){ return (t||'').toLowerCase().replace(/[.,!?;:'"’]/g,'').replace(/\s+/g,' ').trim(); }
+function hud(){ $('#hudName').textContent = S.name||'—'; $('#hudScore').textContent = total(); $('#barIn').style.width = Math.round(S.step/8*100)+'%';
+  $('#hudStep').textContent = ['Start','Flashcards','Listening 1','Listening 2','Vocab & Grammar','Reading','Writing','Speaking','Report'][S.step]||''; }
+function speak(text){ try{ const u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=.92; const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('en-GB')); if(vs.length)u.voice=vs[0]; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function go(step){ S.step=step; hud(); window.scrollTo({top:0,behavior:'smooth'});
+  [renderStart,renderFC,renderL1,renderL2,renderVG,renderRD,renderWR,renderSP,renderReport][step](); }
+
+function navBtns(back,next,label){ return `<div class="nav">${back?`<button class="btn alt" onclick="go(${S.step-1})">⬅ Back</button>`:''}<button class="btn" onclick="go(${S.step+1})">${label||'Next ➡'}</button></div>`; }
+
+/* ---------- START ---------- */
+function renderStart(){ main.innerHTML = `<div class="card" style="text-align:center">
+  <div style="font-size:3.2rem">🎈</div>
+  <h2 class="sec">Game ${DATA.meta.n}: ${esc(DATA.meta.title)}</h2>
+  <p class="inst">${esc(DATA.meta.theme)} — a review adventure through Global Success 6, Units 1–5.<br>
+  🃏 20 flashcards · 🎧 Listening 20 · 📚 Vocabulary &amp; Grammar 30 · 📖 Reading 20 · ✍️ Writing 10 · 🎤 Speaking 20 = <b>100 points</b></p>
+  <div style="max-width:420px;margin:0 auto 12px"><input type="text" id="inName" placeholder="Type your name here…" value="${esc(S.name)}"></div>
+  <button class="btn" onclick="startGame()">▶ Start the adventure</button>
+  <hr style="margin:22px 0;border:none;border-top:2px dashed #e2e8f0">
+  <p class="inst">Have a recovery code from last time? Paste it here:</p>
+  <div style="max-width:520px;margin:0 auto 10px"><input type="text" id="inCode" placeholder="e.g. ${DATA.meta.prefix}-XXXX…"></div>
+  <button class="btn alt" onclick="restore()">↩ Restore my progress</button>
+  <p class="verdict" id="startMsg"></p></div>`; }
+function startGame(){ const n=$('#inName').value.trim(); if(!n){ $('#startMsg').textContent='Please type your name first!'; $('#startMsg').className='verdict no'; return; } S.name=n; hud(); go(1); }
+function makeCode(){ const raw=JSON.stringify({n:S.name,fc:S.fcDone?1:0,sc:S.sc,d:S.done}); return DATA.meta.prefix+'-'+btoa(unescape(encodeURIComponent(raw))).replace(/=+$/,''); }
+function restore(){ const v=$('#inCode').value.trim(); const m=$('#startMsg');
+  try{ if(!v.startsWith(DATA.meta.prefix+'-')) throw 0; const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(DATA.meta.prefix.length+1)))));
+    S.name=o.n||''; S.fcDone=!!o.fc; S.sc=Object.assign(S.sc,o.sc||{}); S.done=Object.assign(S.done,o.d||{});
+    m.textContent='✅ Progress restored! Press Start to continue.'; m.className='verdict ok'; hud();
+  }catch(e){ m.textContent='❌ That code does not work for this game. Check and try again.'; m.className='verdict no'; } }
+
+/* ---------- FLASHCARDS ---------- */
+let flipped=new Set();
+function renderFC(){ flipped=new Set();
+  main.innerHTML=`<div class="card"><h2 class="sec">🃏 Part 1 · Flashcards — Guess the word!</h2>
+  <p class="inst">Look at the picture and read the hint. Say the word aloud, then tap the card to check. Flip all 20 cards to unlock the next part. (<span id="fcCount">0</span>/20)</p>
+  <div class="fcgrid">${DATA.flashcards.map((f,i)=>`
+   <div class="fc" id="fc${i}" onclick="flipFC(${i})"><div class="fc-in">
+    <div class="fc-f"><img src="img/fc${String(i+1).padStart(2,'0')}.jpg" alt=""><div class="hint">💡 ${esc(f.hint)}</div><div class="tap">TAP TO FLIP 👆</div></div>
+    <div class="fc-b"><div class="w">${esc(f.word)} <button class="spk" onclick="event.stopPropagation();speak('${esc(f.word)}')">🔊</button></div>
+     <div class="ipa">${esc(f.ipa)}</div> <span class="type">${esc(f.type)}</span><br><span class="vn">${esc(f.meaning)}</span>
+     <p>${esc(f.definition)}</p><p class="ex">“${esc(f.example)}” <button class="spk" onclick="event.stopPropagation();speak(\`${f.example.replace(/`/g,'')}\`)">🔊</button></p></div>
+   </div></div>`).join('')}</div>
+  <div class="nav"><button class="btn" id="fcNext" disabled onclick="go(2)">Next: Listening 🎧</button></div></div>`; }
+function flipFC(i){ const el=$('#fc'+i); el.classList.toggle('flip'); if(el.classList.contains('flip')) flipped.add(i); else flipped.delete(i);
+  $('#fcCount').textContent=flipped.size; if(flipped.size>=20){ S.fcDone=true; $('#fcNext').disabled=false; } hud(); }
+
+/* ---------- MCQ helper ---------- */
+function mcqHTML(q,sec,idx){ return `<div class="q" id="q-${sec}-${idx}"><div class="qq">${idx+1}. ${q.q}</div>
+  <div class="opts">${q.options.map((o,j)=>`<button class="opt" onclick="selOpt('${sec}',${idx},${j})" id="o-${sec}-${idx}-${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>
+  <div style="margin-top:10px"><button class="btn small" id="ck-${sec}-${idx}" onclick="checkMCQ('${sec}',${idx})">✔ Check</button></div>
+  <div class="exp" id="e-${sec}-${idx}"></div></div>`; }
+const selMap={};
+function selOpt(sec,idx,j){ if(document.querySelector(`#ck-${sec}-${idx}`).disabled) return; selMap[sec+idx]=j;
+  for(let k=0;k<4;k++) document.querySelector(`#o-${sec}-${idx}-${k}`).classList.toggle('sel',k===j); }
+function mcqList(sec){ return sec==='l1'?DATA.listening.dialogue.questions : sec==='vg'?DATA.vocabGrammar : null; }
+function checkMCQ(sec,idx){ const list = sec==='rd' ? window._rdList : mcqList(sec); const q=list[idx]; const pick=selMap[sec+idx];
+  const btn=$(`#ck-${sec}-${idx}`); if(pick===undefined){ alert('Choose an answer first!'); return; }
+  btn.disabled=true; const okAns = pick===q.answer;
+  document.querySelector(`#o-${sec}-${idx}-${q.answer}`).classList.add('right');
+  if(!okAns) document.querySelector(`#o-${sec}-${idx}-${pick}`).classList.add('wrong');
+  if(okAns) S.sc[sec==='rd'?'rd':sec]+= (sec==='vg'?1: sec==='rd'?1:1);
+  const e=$(`#e-${sec}-${idx}`); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Not quite.</b> The correct answer is <b>'+'ABCD'[q.answer]+'</b>. ')+esc(q.explain||''); e.classList.add('show');
+  if(sec==='l1') maybeUnlockTranscript(); hud(); }
+
+/* ---------- LISTENING 1: dialogue MCQ ---------- */
+function renderL1(){ main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 2 · Listening 1 — ${esc(DATA.listening.dialogue.title)}</h2>
+  <p class="inst">Listen to the conversation (you can play it again), then answer 10 questions. 1 point each. The transcript opens after you finish all 10.</p>
+  <audio controls src="audio/dialogue.mp3"></audio>
+  ${DATA.listening.dialogue.questions.map((q,i)=>mcqHTML(q,'l1',i)).join('')}
+  <div class="transcript" id="trL1"><b>📜 Transcript</b><br>${DATA.listening.dialogue.lines.map(l=>`<b>${l.sp===0?'👩':'👨'}</b> ${esc(l.text)}`).join('<br>')}</div>
+  ${navBtns(true,true,'Next: Listening 2 ➡')}</div>`; }
+function maybeUnlockTranscript(){ const done=DATA.listening.dialogue.questions.every((_,i)=>$(`#ck-l1-${i}`).disabled); if(done){ $('#trL1').classList.add('show'); S.done.l1=true; } }
+
+/* ---------- LISTENING 2: gap-fill ---------- */
+function renderL2(){ const g=DATA.listening.gapfill; let n=0;
+  const body=g.script.replace(/___(\d+)___/g,(m,k)=>`<input class="gapin" id="gap${k}" autocomplete="off">`);
+  main.innerHTML=`<div class="card"><h2 class="sec">🎧 Part 3 · Listening 2 — ${esc(g.title)}</h2>
+  <p class="inst">Listen and write the missing word in each gap (1–10). 1 point each. Press “Check all” once — your first try counts!</p>
+  <audio controls src="audio/gapfill.mp3"></audio>
+  <div class="passage">${body}</div>
+  <button class="btn" id="gapBtn" onclick="checkGaps()">✔ Check all</button>
+  <p class="verdict" id="gapMsg"></p>
+  <div class="transcript" id="trL2"><b>📜 Full text</b><br>${esc(g.fullText)}</div>
+  ${navBtns(true,true,'Next: Vocabulary & Grammar ➡')}</div>`; }
+function checkGaps(){ const g=DATA.listening.gapfill; let score=0;
+  g.answers.forEach((a,i)=>{ const inp=$(`#gap${i+1}`); const okAns=norm(inp.value)===norm(a); inp.classList.add(okAns?'ok':'no'); inp.disabled=true;
+    if(okAns) score++; else inp.value=inp.value+' → '+a; });
+  S.sc.l2=score; S.done.l2=true; $('#gapBtn').disabled=true; $('#trL2').classList.add('show');
+  $('#gapMsg').textContent=`You got ${score}/10 gaps right.`; $('#gapMsg').className='verdict '+(score>=7?'ok':'no'); hud(); }
+
+/* ---------- VOCAB & GRAMMAR ---------- */
+function renderVG(){ main.innerHTML=`<div class="card"><h2 class="sec">📚 Part 4 · Vocabulary &amp; Grammar</h2>
+  <p class="inst">30 questions about Units 1–5. Choose the best answer, then press Check for each question. 1 point each.</p>
+  ${DATA.vocabGrammar.map((q,i)=>mcqHTML(q,'vg',i)).join('')}
+  ${navBtns(true,true,'Next: Reading ➡')}</div>`; }
+
+/* ---------- READING ---------- */
+function renderRD(){ window._rdList=[]; let html=`<div class="card"><h2 class="sec">📖 Part 5 · Reading</h2>
+  <p class="inst">Read each passage and answer 10 questions. 1 point each (20 points in total).</p>`;
+  DATA.reading.forEach((p,pi)=>{ html+=`<h3 style="margin:14px 0 8px">📄 Passage ${pi+1}: ${esc(p.title)}</h3><div class="passage">${esc(p.text)}</div>`;
+    p.questions.forEach((q,qi)=>{ const gi=window._rdList.length; window._rdList.push(q); html+=mcqHTML(q,'rd',gi); }); });
+  html+=navBtns(true,true,'Next: Writing ➡')+'</div>'; main.innerHTML=html; }
+
+/* ---------- WRITING ---------- */
+function renderWR(){ main.innerHTML=`<div class="card"><h2 class="sec">✍️ Part 6 · Writing — Rewrite the sentences</h2>
+  <p class="inst">Rewrite each sentence as instructed. 1 point each. Your first Check counts!</p>
+  ${DATA.writing.map((w,i)=>`<div class="q"><div class="qq">${i+1}. ${esc(w.prompt)}</div>
+    <input type="text" id="wr${i}" placeholder="Write your sentence here…" autocomplete="off">
+    <div style="margin-top:10px"><button class="btn small" id="wck${i}" onclick="checkWR(${i})">✔ Check</button></div>
+    <div class="exp" id="we${i}"></div></div>`).join('')}
+  ${navBtns(true,true,'Next: Speaking ➡')}</div>`; }
+function checkWR(i){ const w=DATA.writing[i]; const v=norm($('#wr'+i).value); const okAns=v===norm(w.answer);
+  $('#wck'+i).disabled=true; $('#wr'+i).disabled=true; if(okAns) S.sc.wr++;
+  const e=$('#we'+i); e.innerHTML=(okAns?'✅ <b>Correct!</b> ':'❌ <b>Answer:</b> '+esc(w.answer)+'<br>')+esc(w.explain||''); e.classList.add('show'); hud(); }
+
+/* ---------- SPEAKING (SR) ---------- */
+let recog=null;
+function simScore(target,heard){ const t=norm(target).split(' ').filter(Boolean), h=norm(heard).split(' ').filter(Boolean);
+  let i=0,j=0,m=0; while(i<t.length&&j<h.length){ if(t[i]===h[j]){m++;i++;j++;} else j++; } return t.length?Math.round(m/t.length*100):0; }
+function startRec(cb){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ cb(null,'unsupported'); return; }
+  recog=new SR(); recog.lang='en-GB'; recog.interimResults=false; recog.maxAlternatives=1;
+  recog.onresult=e=>cb(e.results[0][0].transcript,null); recog.onerror=e=>cb(null,e.error); recog.onend=()=>{};
+  try{ recog.start(); }catch(e){ cb(null,'start'); } }
+function shadowHTML(s,i){ return `<div class="q"><div class="qq">🗣️ Sentence ${i+1}: “${esc(s)}”</div>
+  <button class="btn small alt" onclick="speak(\`${s.replace(/`/g,'')}\`)">🔊 Listen</button>
+  <button class="btn small mic" id="micS${i}" onclick="doShadow(${i})">🎤 Read aloud</button>
+  <label style="font-weight:700;margin-left:8px"><input type="checkbox" id="selfS${i}" onchange="selfShadow(${i})"> I read it aloud (no microphone)</label>
+  <div class="heard" id="heardS${i}">Your voice will appear here…</div>
+  <p class="verdict" id="verdS${i}"></p></div>`; }
+const shadowPts=[0,0,0,0,0];
+function updSP(){ S.sc.sp=shadowPts.reduce((a,b)=>a+b,0)+(window._ftPts||0); hud(); }
+function doShadow(i){ const btn=$(`#micS${i}`); btn.textContent='🎙️ Listening…'; btn.classList.add('rec');
+  startRec((txt,err)=>{ btn.textContent='🎤 Read aloud'; btn.classList.remove('rec');
+    if(txt===null){ $(`#verdS${i}`).textContent = err==='unsupported' ? '⚠️ This browser has no speech recognition — tick the box “I read it aloud” instead.' : '⚠️ I could not hear you. Try again!'; $(`#verdS${i}`).className='verdict no'; return; }
+    const sc=simScore(DATA.speaking.shadow[i],txt); $(`#heardS${i}`).textContent='You said: “'+txt+'” — match: '+sc+'%';
+    shadowPts[i]= sc>=80?2 : sc>=50?1 : 0;
+    $(`#verdS${i}`).textContent = shadowPts[i]===2?'🌟 Excellent! +2 points' : shadowPts[i]===1?'👍 Good try! +1 point — listen and read once more.' : '💪 Listen to the model and try again!';
+    $(`#verdS${i}`).className='verdict '+(shadowPts[i]?'ok':'no'); updSP(); }); }
+function selfShadow(i){ shadowPts[i] = $(`#selfS${i}`).checked?2:0; updSP(); }
+function renderSP(){ const f=DATA.speaking.freetalk;
+  main.innerHTML=`<div class="card"><h2 class="sec">🎤 Part 7 · Speaking</h2>
+  <p class="inst"><b>Task 1 — Shadowing (10 points).</b> Listen, then read each sentence aloud. Score 80% or more = 2 points per sentence.<br>
+  <b>Task 2 — Free talk (10 points).</b> Talk about the topic for about 1 minute. Points: 50+ words = 10 · 30–49 = 7 · 15–29 = 4 · 1–14 = 2.</p>
+  ${DATA.speaking.shadow.map((s,i)=>shadowHTML(s,i)).join('')}
+  <div class="q"><div class="qq">🎙️ Free talk: ${esc(f.topic)}</div>
+   <p style="font-weight:600;line-height:1.6">${f.questions.map(q=>'• '+esc(q)).join('<br>')}</p>
+   <p style="margin:9px 0">${f.useful.map(u=>`<span class="pill">${esc(u)}</span>`).join('')}</p>
+   <button class="btn small alt" onclick="$('#ftModel').classList.toggle('show')">📖 Show / Hide model</button>
+   <div class="modelbox" id="ftModel">${esc(f.model)}</div>
+   <div style="margin-top:12px"><button class="btn mic" id="micFT" onclick="doFreeTalk()">🎤 Start talking</button></div>
+   <div class="heard" id="heardFT">Your talk will appear here as text…</div>
+   <p class="verdict" id="verdFT"></p>
+   <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">⌨️ No microphone? Type your talk instead</summary>
+   <textarea id="ftType" rows="4" placeholder="Type what you want to say…"></textarea>
+   <button class="btn small" style="margin-top:8px" onclick="typeFreeTalk()">✔ Count my words</button></details></div>
+  ${navBtns(true,true,'Finish: My Report Card 🏆')}</div>`; }
+function scoreTalk(txt){ const words=norm(txt).split(' ').filter(Boolean).length;
+  window._ftPts = words>=50?10 : words>=30?7 : words>=15?4 : words>=1?2 : 0;
+  $('#verdFT').textContent=`🗣️ ${words} words → +${window._ftPts} points.`; $('#verdFT').className='verdict ok'; updSP(); }
+function doFreeTalk(){ const btn=$('#micFT'); btn.textContent='🎙️ Listening… (tap when you finish)'; btn.classList.add('rec');
+  if(recog){ try{recog.stop();}catch(e){} }
+  startRec((txt,err)=>{ btn.textContent='🎤 Start talking'; btn.classList.remove('rec');
+    if(txt===null){ $('#verdFT').textContent='⚠️ Speech recognition is not available here — please type your talk below instead.'; $('#verdFT').className='verdict no'; return; }
+    $('#heardFT').textContent='You said: “'+txt+'”'; scoreTalk(txt); }); }
+function typeFreeTalk(){ const v=$('#ftType').value; $('#heardFT').textContent='You wrote: “'+v+'”'; scoreTalk(v); }
+
+/* ---------- REPORT ---------- */
+function renderReport(){ S.done.sp=true; const t=total();
+  const rows=[['🎧 Listening 1 (dialogue)',S.sc.l1,10],['🎧 Listening 2 (gap-fill)',S.sc.l2,10],['📚 Vocabulary & Grammar',S.sc.vg,30],['📖 Reading',S.sc.rd,20],['✍️ Writing',S.sc.wr,10],['🎤 Speaking',S.sc.sp,20]];
+  main.innerHTML=`<div class="card"><h2 class="sec" style="text-align:center">🏆 REPORT CARD</h2>
+  <p class="inst" style="text-align:center">Game ${DATA.meta.n}: ${esc(DATA.meta.title)} · Global Success 6, Units 1–5</p>
+  <p style="text-align:center;font-weight:800;font-size:1.15rem">👤 ${esc(S.name||'Player')}</p>
+  <div class="scorebig">${t}/100</div>
+  <p style="text-align:center;font-weight:800">${t>=90?'🌟 OUTSTANDING! You are a true explorer!':t>=75?'🎉 GREAT JOB! Almost perfect!':t>=60?'👍 GOOD! Review the tricky parts and try again!':t>=40?'💪 KEEP GOING! Replay the flashcards and listen again!':'🌱 GOOD START! Play again — practice makes perfect!'}</p>
+  <table class="rep"><tr><th>Part</th><th>Score</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}/${r[2]}</td></tr>`).join('')}</table>
+  <p class="inst">📸 Take a screenshot of this report card and send it to your teacher.<br>💾 Your recovery code (keep it to continue later on any device):</p>
+  <div class="codebox">${makeCode()}</div>
+  <div class="nav"><button class="btn alt" onclick="if(confirm('Play again from the start?')){S=freshState();flipped=new Set();shadowPts.fill(0);window._ftPts=0;hud();go(0);}">🔁 Play again</button></div></div>`; }
+
+document.title = 'Game ' + DATA.meta.n + ': ' + DATA.meta.title + ' — Kien Quoc Review';
+$('#gameTitle').textContent = '🎮 Game ' + DATA.meta.n + ' · ' + DATA.meta.title;
+$('#gameSub').textContent = DATA.meta.theme + ' · Global Success 6 · Units 1–5 · B1+';
+hud(); renderStart();
+</script>
+</body>
+</html>
